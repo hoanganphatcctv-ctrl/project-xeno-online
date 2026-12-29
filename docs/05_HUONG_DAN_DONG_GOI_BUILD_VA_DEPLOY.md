@@ -13,7 +13,7 @@ Hệ thống được thiết kế để vừa thuận tiện cho việc phát t
 | :--- | :--- | :--- | :--- |
 | **Mã Nguồn Phát Triển (Gốc)** | `alien-shooter-fullstack/frontend/index.html` | Giữ nguyên 100% mã nguồn rõ ràng, thụt dòng chuẩn, đầy đủ chú thích tiếng Việt. | **Nơi duy nhất** dành cho Lập trình viên và Trợ lý AI để sửa lỗi và thêm tính năng. |
 | **File Giao Diện Xuất Bản** | `alien-shooter-fullstack/dist/index.html` | Giảm dung lượng từ 1.4 MB xuống **~286 KB**. | Chỉ chứa khung HTML và Tailwind CSS, gọi nạp logic qua `<script src="game.min.js"></script>`. |
-| **File Logic Game Đã Làm Rối** | `alien-shooter-fullstack/dist/game.min.js` | Nén chặt trên **1 dòng duy nhất (~535 KB)**. | Toàn bộ hơn 24.000 dòng code JS đã được xóa sạch comment, làm rối toàn bộ biến/hàm ngoài cùng (`toplevel: true`) thành các ký tự vô nghĩa (`a, b, c, e...`). Chống dịch ngược và bảo vệ bản quyền tuyệt đối. |
+| **File Logic Game Đã Làm Rối** | `alien-shooter-fullstack/dist/game.min.js` | Nén chặt trên **1 dòng duy nhất (~804 KB ở bản V3.0)**. | Toàn bộ hơn 42.000 dòng code JS đã được xóa sạch comment, làm rối toàn bộ biến/hàm ngoài cùng (`toplevel: true`) thành các ký tự vô nghĩa (`a, b, c, e...`). Chống dịch ngược và bảo vệ bản quyền tuyệt đối. |
 
 ---
 
@@ -130,4 +130,15 @@ Khi có cập nhật mới trong file `google-sheets-backend/Code.gs` (ví dụ 
    * Nhấp vào biểu tượng ✏️ **Chỉnh sửa (Edit)** cạnh bản triển khai hiện tại.
    * Tại dòng **Phiên bản (Version)**, chọn **Phiên bản mới (New version)**.
    * Nhấn nút **Triển khai (Deploy)** để áp dụng logic mới ngay lập tức cho toàn bộ người chơi.
+
+---
+
+## 🛠️ 7. NÂNG CẤP BUILD PIPELINE & SCRIPT DEPLOY V3.0
+
+1. **Biên dịch Tailwind CSS tĩnh (`build.cjs`)**: Khi build trên môi trường Node/Vercel có cài `tailwindcss`, `build.cjs` tự động biên dịch `dist/styles.min.css` và thay thế runtime CDN `<script src="https://cdn.tailwindcss.com">` giúp tải trang tức thì và chạy PWA offline 100%.
+2. **Service Worker Offline Media (`sw.js` v3.0)**: Bổ sung kho đệm `project-xeno-media-v3` (Cache-First + Background Revalidate) cho toàn bộ `/assets/`, `/audio/`, `/map/`.
+3. **Khắc phục & Gia cố `deploy_nhanh.bat`**:
+   * Bật `chcp 65001` và dùng `pushd` chuẩn cho đường dẫn chứa tiếng Việt có dấu (`thêm map`).
+   * Kiểm tra `where git` ngay đầu script: nếu máy mới chưa cài Git sẽ báo rõ nguyên nhân và đề xuất mở ngay bộ cài sẵn `Tools\Git-2.56.0.4-64-bit.exe`.
+   * Tự đảm bảo `git user.name` & `user.email` chuẩn repo, kiểm tra `errorlevel` sau mỗi bước build/commit/push để không bao giờ báo thành công giả.
 

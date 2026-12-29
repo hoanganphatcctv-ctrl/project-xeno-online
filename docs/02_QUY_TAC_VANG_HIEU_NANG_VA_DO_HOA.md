@@ -100,24 +100,26 @@
 
 ---
 
-## 🛡️ QUY TẮC 7: MÔ HÌNH LAI WEBGL POST-PROCESSING FAIL-SAFE
+## 🛡️ QUY TẮC 7: MÔ HÌNH LAI 3 TẦNG WEBGPU (LEVEL 2 GPU LIGHTING) → WEBGL → CANVAS 2D FAIL-SAFE
 
-Để mang lại đồ họa điện ảnh (Cinematic Visuals) mà vẫn an toàn 100% trên mọi nền tảng:
+Để mang lại đồ họa điện ảnh & hiệu năng tối đa mà vẫn an toàn 100% trên mọi thiết bị:
 
 ```mermaid
 flowchart TD
-    START["Kiểm tra Giao thức (window.location.protocol)"]
-    START -->|Giao thức file:/// (Local Offline)| FILE_MODE["Tắt WebGL Canvas (display = none)<br>Chạy Canvas 2D Thuần Túy 100%<br>Tránh lỗi CORS Tainted Canvas gây đen màn hình"]
-    START -->|Giao thức http: / https: (Web / Vercel)| WEB_MODE["Kích hoạt WebGL Shader GLSL ES 1.0<br>Neon Bloom, Chromatic Aberration, CRT, Vignette"]
-    WEB_MODE --> FAIL_SAFE{"Lỗi Runtime / Mất Context GPU?"}
-    FAIL_SAFE -->|Có Lỗi| AUTO_HIDE["Tự động ẩn WebGL Canvas (display = none)<br>Lộ Canvas 2D bên dưới ngay lập tức (Zero Black Screen)"]
-    FAIL_SAFE -->|Bình Thường| RENDER_OK["Hiển thị Đồ họa Điện ảnh 60 FPS"]
+    START["Kiểm tra Giao thức & GPU (navigator.gpu / WebGL)"]
+    START -->|Giao thức file:/// (Local Offline)| FILE_MODE["Tắt WebGPU & WebGL Canvas<br>Chạy Canvas 2D Thuần Túy 100%<br>Tránh lỗi CORS Tainted Canvas gây đen màn hình"]
+    START -->|HTTP/HTTPS Secure Context| WEBGPU_TRY["Ưu tiên WebGPU Level 2 (D3D12 / Metal / Vulkan)<br>WGSL Shader hợp nhất Ánh sáng Màn đêm + 36-Ray Soft Shadows + 48 Nguồn sáng + Hậu kỳ<br>Bỏ qua 100% lightCanvas 2D!"]
+    WEBGPU_TRY -->|Lỗi / Không hỗ trợ WebGPU| WEBGL_MODE["Tự động Fallback sang WebGL1 Shader GLSL ES 1.0<br>lightCanvas 2D + Neon Bloom, Chromatic Aberration, CRT, Vignette"]
+    WEBGL_MODE -->|Lỗi Runtime / Mất Context GPU| AUTO_HIDE["Tự động ẩn GPU Canvas (display = none)<br>Lộ Canvas 2D bên dưới ngay lập tức (Zero Black Screen)"]
+    WEBGPU_TRY -->|Khả dụng| RENDER_OK["Hiển thị WebGPU Level 2 + Lớp hudFxCanvas (Đạn sáng & Tâm ngắm sắc nét)"]
+    WEBGL_MODE -->|Bình Thường| RENDER_OK_GL["Hiển thị WebGL1 Fallback 60 FPS"]
 ```
 
 * **Tiêu Chuẩn Không Bao Giờ Đen Màn Hình (Zero-Black-Screen Standard)**:
   * `gameCanvas` 2D luôn ở trạng thái hiển thị 100% (`opacity: 1`, `display: block`).
-  * `webglCanvas` được lồng đè lên trên với thuộc tính `pointer-events: none`.
-  * Toàn bộ mã nạp texture WebGL và vẽ shader được bọc kín trong khối `try/catch`. Nếu GPU gặp sự cố hoặc trình duyệt chặn đọc pixel, WebGL canvas lập tức tự ẩn đi, để lộ Canvas 2D bên dưới mà người chơi không hề nhận thấy gián đoạn.
+  * `webglCanvas` và `webgpuCanvas` được tách riêng 2 phần tử DOM (do chuẩn HTML5 không cho gọi đồng thời `webgl` và `webgpu` trên cùng 1 canvas) để hỗ trợ chuyển nóng (hot-swap) và tự động dự phòng `WebGPU → WebGL1 → Canvas 2D` mượt mà.
+  * Khi `WebGPU Level 2` hoạt động: toàn bộ lớp tối (`lightCanvas`), hào quang nhân vật/đồng đội, bóng đổ đèn pin 36 tia (`_flashRayDists`), tia Laze và 48 nguồn sáng môi trường được tính trực tiếp trong 1 pass WGSL duy nhất; riêng tâm ngắm (`drawCrosshair`) và đạn phát sáng trong bóng tối được vẽ siêu nhẹ lên `#hudFxCanvas` (`z-[1]`, xóa cục bộ dirty-rect `116×116px` khi trạm có điện).
+  * Lắng nghe `device.lost`, `uncapturederror` và `shaderModule.getCompilationInfo()` trước khi bật; bất kỳ lỗi nào cũng tự động hạ cấp ngay về WebGL1 hoặc Canvas 2D mà không gián đoạn trận đấu.
 
 ---
 

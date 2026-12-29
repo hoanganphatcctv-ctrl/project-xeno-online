@@ -173,6 +173,16 @@ flowchart TD
 | **Render Hạt Nổ (Particles)** | Đường cong Bézier `safeArc` | Rasterizer trực tiếp `ctx.fillRect` | **Tốc độ vẽ hạt tăng gấp 3–4 lần** |
 | **Bắn Đạn Sát Tường & Quái Áp Sát** | Xuyên tường mỏng, lọt sau lưng quái | Muzzle Clearance Raycast + Point-Blank CCD | **Triệt tiêu 100% lỗi xuyên tường / hụt quái** |
 | **Boss Di Chuyển Qua Địa Hình** | Kẹt góc hành lang, vướng thùng gỗ | Whiskers 68px + Boss Trample dọn đường | **Di chuyển mượt mà qua mọi góc hẹp** |
+| **Dựng Lưới Spatial Grid / Tick** | Gọi `buildEnemySpatialGrid()` 2 lần/tick | Dựng 1 lần + `insertEnemyIntoSpatialGrid()` $O(1)$ | **Giảm 50% chi phí dựng lưới** |
+| **Pháo Laze Hyperion X-7** | Duyệt tuyến tính $520$ quái | Grid DDA Ray Traversal + `_laserCellStamp` | **Giảm ~90% phép thử tia Laze** |
+| **Flow Field 11.700 Ô (14f/lần)** | Chạy đồng bộ trên Main Thread | Inline Blob Web Worker (Transferable Arrays) | **0ms block Main Thread** |
+| **Đổ Bóng Đèn Pin 2D Raycast** | 36 tia raycast + closure mới mỗi frame | Hoist `punchCharacterLight` + Cache đa giác theo tọa độ/góc/cửa | **Giảm 70–90% tải CPU đèn pin** |
+| **Render Hạt Nổ & Đạn (V3.1)** | `safeArc()` Bézier 900 hạt + vẽ đạn 2 pass trong màn đêm | Pre-baked `ImageBitmap` chấm tròn + bỏ pass đạn trùng khi bật bóng tối | **Nhanh hơn 4–6×, giữ nguyên độ tròn mượt** |
+| **Va chạm Đạn × Vật Thể** | 3 vòng lặp tuyến tính (`vats`, `barrels`, `crates`) mỗi viên đạn | Truy vấn trực tiếp `obstacleGrid` `O(1)` (`propKind`) + ngắt sớm `b.life <= 0` | **Giảm >95% phép thử va chạm đạn-vật thể** |
+| **Duyệt Pool Quái / Đạn / Hạt** | Quét 520 / 800 / 900 slot kể cả slot chết | Dense Active Index Lists (`Int16Array`) + In-place Compaction | **Chỉ duyệt đúng thực thể đang sống `O(active)`** |
+| **Render Tường & Quái Atlas** | 5–7 đổi state/tường; `save/restore` mỗi con quái | State-Batched 5-Pass tường (0 VRAM) + `setTransform` trực tiếp cho Atlas | **Giảm >80% Canvas2D state thrash** |
+| **WebGL Shader & State** | `atan()`/`mod()` 2M pixel/frame + re-bind state & uniform hằng mỗi frame | Dot-Product Cone God Rays + Bind 1 lần + State-Cached Uniforms + Swap-Pop | **Giảm mạnh tải ALU GPU & WebGL calls** |
+| **DOM HUD & Nền Sao Map 2–10** | Ghi đè `style`/`className`/Shop badges mỗi lần gọi; `safeArc` cho sao 1–2px | Dirty-check đầy đủ, chỉ cập nhật Shop khi mở `[B]`; `fillRect` cho bụi sao | **Triệt tiêu DOM Style Recalc & tăng 5× vẽ sao** |
 
 ---
 

@@ -164,3 +164,15 @@ flowchart TD
 5. **Cơ Chế Dự Phòng An Toàn (Graceful Fallback)**:
    * Khi mở file trực tiếp từ ổ cứng (`file:///...`), hệ thống tự động phát hiện qua `window.location.protocol === "file:"` và ẩn nút Google để tuân thủ quy định bảo mật OAuth của Google, giữ nguyên 100% chức năng Đăng ký / Đăng nhập Username & Password truyền thống.
 
+---
+
+## 🔒 5. GIA CỐ BẢO MẬT & HIỆU NĂNG GOOGLE SHEETS V3.0
+
+1. **Chống Giả Mạo OAuth 2.0 (`api/sync.js` & `Code.gs`)**:
+   * Proxy (`api/sync.js` và `frontend/api/sync.js` đã đồng bộ) luôn xóa `google_user` và `_proxy_secret` do client gửi lên, bắt buộc xác thực `credential` kèm `tokenInfo.aud === EXPECTED_GOOGLE_CLIENT_ID` và `email_verified === "true"`, sau đó mới đính chữ ký bí mật nội bộ `_proxy_secret` chuyển sang Apps Script.
+   * Siết CORS theo danh sách domain hợp lệ và giới hạn kích thước body tối đa 64KB.
+2. **Tối Ưu Hiệu Năng Google Sheets (Không Nghẽn Lock)**:
+   * Các API chỉ đọc (`GET_LEADERBOARD`, `GET_PUBLIC_CONFIG`, `GET_PROFILE`) không sử dụng `LockService`.
+   * Bổ sung `CacheService.getScriptCache()` (45 giây cho Top 20 Leaderboard, 60 giây cho Public Config; tự xóa cache khi có kỷ lục mới).
+3. **Chống Gian Lận Dữ Liệu (`Code.gs`)**: Kẹp trần hợp lệ cho cấp nâng cấp RPG (`1..6`), Drone (`0..3`), ID vũ khí (`0..6`), tiền tệ (`0..999,999`), và kiểm tra thời gian tối thiểu hợp lý (`time_sec >= 120`, `map_reached >= 10`) trước khi ghi nhận Grand Victory.
+

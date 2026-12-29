@@ -152,3 +152,15 @@ Nhằm loại bỏ sự rập khuôn của các phòng lớn trống trải, h�
 3. **Tối Ưu Kích Thước Boss (`radius: 40px`)**:
    * Thu gọn nhẹ bán kính hitbox Boss từ `46px` xuống `40px` (đường kính $80\text{px}$) giúp Boss di chuyển linh hoạt qua các cửa trượt và hành lang $260 - 280\text{px}$, không bao giờ bị nghẽn hay kẹt mép tường khi truy sát người chơi.
    * Đảm bảo an toàn tuyệt đối cho 5 Cổng Dịch Chuyển Teleporter và Máy Phát Điện Trạm.
+
+---
+
+## 🔥 10. HỆ THỐNG CHIẾN ĐẤU & CHẾ ĐỘ CHƠI MỞ RỘNG V3.0 (`window.XENO_V3`)
+
+1. **4 Chủng loài Quái Chiến thuật Mới**: `Volatile Swarmer` (cảm tử nổ axit từ Map 2), `Aegis Weaver` (tạo khiên năng lượng cho đồng đội từ Map 4), `Phase Lurker` (tàng hình trong màn đêm, lộ rõ khi soi đèn pin/NVG từ Map 5), và `Siege Goliath` (khiên giáp mặt trước 120° giảm 68% sát thương đạn thường từ Map 7).
+2. **Combo Nguyên Tố & Killstreak**:
+   * **Sốc Nhiệt**: Kết hợp Lửa (`M9A2`) + Băng (`M4-Cryo`) tạo vụ nổ lan 125px (150% uy lực).
+   * **Xung Axit-Điện**: Bắn Gauss/Laze vào quái đang dính Hồ Axit phóng sét chuỗi sang 3 mục tiêu lân cận.
+   * **Killstreak (`x2..x5`)**: Thưởng thêm `+12%..+30%` tiền tín dụng và tăng tốc độ bắn khi hạ quái liên hoàn trong 3.5 giây.
+3. **Kỹ Năng Bắn Phụ Alt-Fire (`[V]` / `Left Shift`)**, **8 Chip Cấy Ghép Roguelite** (chọn 1 trong 3 sau mỗi 2 đợt quái qua phím `[1]/[2]/[3]`), **3 Chế độ Tháp Pháo (`[Y]`)** (Liên thanh / Băng Cryo / Trụ Hỗ trợ hồi Giáp & Đạn), **Tactical Ping (`[G]` / Chuột giữa)** và **Biome Hazards** theo Map 3/4/6/9.
+4. **Chế Độ Chơi Mới & Nâng Cấp**: **Endless Horde Survival** (vô hạn đợt, Trùm mỗi 5 đợt), **Boss Rush 10 Trùm**, **Đấu Trường Bom Best-of-5** (Bot né tường + Online), **Solo 1v1 PvP Practice Bot**, **Gamepad API**, **Post-Match Analytics** và **10 Huy Chương**. Xem đặc tả chi tiết tại [`09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md`](./09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md).

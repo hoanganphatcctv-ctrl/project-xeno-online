@@ -27,9 +27,12 @@
     <meta name="msapplication-TileColor" content="#04070d">
     <meta name="msapplication-TileImage" content="icon-192.png">
 
-    <!-- Service Worker Registration for PWA Installability -->
+    <!-- Service Worker Registration & Native-Grade PWA Lifecycle -->
     <script>
-        if ('serviceWorker' in navigator) {
+        window._pwaUpdateReady = false;
+        window.deferredPWAInstallPrompt = null;
+
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
                     console.log('[PWA] ServiceWorker registered with scope:', reg.scope);
@@ -38,9 +41,11 @@
                         if (installingWorker) {
                             installingWorker.onstatechange = () => {
                                 if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    console.log('[PWA] New version ready. Reloading for latest code...');
-                                    window.location.reload();
-                                    console.log('[PWA] New version ready.');
+                                    window._pwaUpdateReady = true;
+                                    console.log('[PWA] Phiên bản mới đã tải xong (An toàn — không ép tải lại giữa trận).');
+                                    if (window.XenoPWA && typeof window.XenoPWA.showUpdateBanner === 'function') {
+                                        window.XenoPWA.showUpdateBanner();
+                                    }
                                 }
                             };
                         }
@@ -51,17 +56,27 @@
             });
         }
 
-        // PWA Install Event Handler
+        // PWA Install Event Handler (Android Chrome / Edge / Desktop PWA)
         window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
             window.deferredPWAInstallPrompt = e;
-            console.log('[PWA] beforeinstallprompt captured.');
+            console.log('[PWA] beforeinstallprompt captured — Sẵn sàng cài đặt 1 chạm.');
+            if (window.XenoPWA && typeof window.XenoPWA.refreshInstallButton === 'function') {
+                window.XenoPWA.refreshInstallButton();
+            }
         });
         window.addEventListener('appinstalled', () => {
             window.deferredPWAInstallPrompt = null;
-            console.log('[PWA] Project Xeno successfully installed.');
+            console.log('[PWA] Project Xeno đã được cài thành ứng dụng thành công.');
+            if (window.XenoPWA && typeof window.XenoPWA.refreshInstallButton === 'function') {
+                window.XenoPWA.refreshInstallButton();
+            }
+            if (typeof showToast === 'function') {
+                showToast('ĐÃ CÀI ĐẶT ỨNG DỤNG!', 'Project Xeno đã sẵn sàng trên màn hình chính như ứng dụng gốc.');
+            }
         });
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.min.css?v=20261230031134">
     <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js" integrity="sha384-2huaZvOR9iDzHqslqwpR87isEmrfxqyWOF7hr7BY6KG0+hVKLoEXMPUJw3ynWuhO" crossorigin="anonymous"></script>
     <!-- Google Identity Services (GIS) for Google Sign-In -->
@@ -71,6 +86,7 @@
         * {
             user-select: none;
             -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
             box-sizing: border-box;
         }
         body, html {
@@ -80,19 +96,23 @@
             height: 100vh;
             height: 100dvh;
             overflow: hidden;
+            overscroll-behavior: none;
+            overscroll-behavior-y: none;
             position: fixed;
             inset: 0;
             background-color: #04070d;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             color: #f1f5f9;
             touch-action: none;
             -webkit-touch-callout: none;
         }
         .font-mono-tech {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
         #gameCanvas,
-        #webglCanvas {
+        #webglCanvas,
+        #webgpuCanvas,
+        #hudFxCanvas {
             display: block;
             width: 100% !important;
             height: 100% !important;
@@ -101,11 +121,43 @@
         #gameCanvas {
             cursor: crosshair;
         }
-        #webglCanvas {
+        #webglCanvas,
+        #webgpuCanvas,
+        #hudFxCanvas {
             pointer-events: none;
         }
         :root {
             --ui-scale: 1;
+            --sat: env(safe-area-inset-top, 0px);
+            --sar: env(safe-area-inset-right, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+        }
+        /* Native Mobile Safe-Area Insets (Tự né Tai thỏ / Dynamic Island / Thanh Home trên iPhone & Android; = 0px trên PC) */
+        #topLeftHUD {
+            top: calc(10px + var(--sat)) !important;
+            left: calc(10px + var(--sal)) !important;
+        }
+        #topRightHUD {
+            top: calc(10px + var(--sat)) !important;
+            right: calc(10px + var(--sar)) !important;
+        }
+        #bottomCenterHUD {
+            bottom: calc(10px + var(--sab)) !important;
+        }
+        #lobbyTopBar {
+            padding-top: calc(0.5rem + var(--sat));
+            padding-left: calc(0.75rem + var(--sal));
+            padding-right: calc(0.75rem + var(--sar));
+        }
+        #lobbyMiddleArea {
+            padding-left: calc(0.75rem + var(--sal));
+            padding-right: calc(0.75rem + var(--sar));
+        }
+        #lobbyBottomBar {
+            padding-bottom: calc(0.5rem + var(--sab));
+            padding-left: calc(0.75rem + var(--sal));
+            padding-right: calc(0.75rem + var(--sar));
         }
         #mainSettingsModal {
             position: fixed !important;
@@ -1382,8 +1434,12 @@
 
     <!-- MAIN WORLD CANVAS -->
     <canvas id="gameCanvas" class="absolute inset-0 w-full h-full z-0" style="width: 100%; height: 100%;"></canvas>
-    <!-- SMART HYBRID WEBGL POST-PROCESSING OVERLAY CANVAS (ACTIVE ON HTTP/VERCEL, AUTO-FALLBACK ON FILE:///) -->
+    <!-- SMART HYBRID WEBGL POST-PROCESSING OVERLAY CANVAS (FALLBACK WHEN WEBGPU UNAVAILABLE) -->
     <canvas id="webglCanvas" class="absolute inset-0 w-full h-full z-0 pointer-events-none" style="display: none; width: 100%; height: 100%;"></canvas>
+    <!-- NEXT-GEN WEBGPU LEVEL-2 POST-PROCESSING + GPU LIGHTING CANVAS (D3D12 / METAL / VULKAN) -->
+    <canvas id="webgpuCanvas" class="absolute inset-0 w-full h-full z-0 pointer-events-none" style="display: none; width: 100%; height: 100%;"></canvas>
+    <!-- CRISP LUMINESCENT PROJECTILES & CROSSHAIR OVERLAY FOR WEBGPU GPU-LIGHTING PIPELINE -->
+    <canvas id="hudFxCanvas" class="absolute inset-0 w-full h-full z-[1] pointer-events-none" style="display: none; width: 100%; height: 100%;"></canvas>
 
     <!-- SCREEN FX OVERLAYS -->
     <div id="damageVignette" class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 opacity-0"
@@ -2403,6 +2459,47 @@
                     <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-emerald-400"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
                     <span class="text-[10px] font-bold tracking-wider uppercase whitespace-nowrap">CÀI ĐẶT</span>
                 </button>
+                <button id="btnPwaInstallNav" onclick="window.XenoPWA && window.XenoPWA.triggerInstall()" class="hidden tactical-top-nav-item px-3.5 py-1.5 min-w-[76px] flex flex-col items-center justify-center gap-1 relative" title="Cài đặt Project Xeno thành ứng dụng toàn màn hình (Chơi Offline)">
+                    <span class="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-cyan-300"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                    <span class="text-[10px] font-bold tracking-wider uppercase text-cyan-300 whitespace-nowrap">CÀI APP</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- NON-INTRUSIVE PWA UPDATE BANNER (Không ép reload giữa trận!) -->
+        <div id="pwaUpdateBanner" class="hidden fixed left-1/2 -translate-x-1/2 z-[95] px-3.5 py-2 bg-slate-950/95 border border-cyan-400/70 shadow-[0_0_24px_rgba(34,211,238,0.35)] flex items-center gap-3 font-mono-tech" style="top: calc(10px + var(--sat));">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <span class="text-[10.5px] font-bold text-cyan-100 uppercase tracking-wider whitespace-nowrap">BẢN CẬP NHẬT MỚI ĐÃ SẴN SÀNG</span>
+            <button type="button" onclick="window.XenoPWA && window.XenoPWA.applyUpdate()" class="px-2.5 py-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[10px] uppercase tracking-wider transition">CẬP NHẬT NGAY</button>
+            <button type="button" onclick="window.XenoPWA && window.XenoPWA.dismissUpdateBanner()" class="px-1.5 py-1 text-slate-400 hover:text-white text-[10px] font-bold">✕</button>
+        </div>
+
+        <!-- IOS SAFARI GUIDED INSTALL MODAL (Hướng dẫn cài App 3 bước cho iPhone / iPad) -->
+        <div id="pwaIosGuideModal" class="hidden fixed inset-0 z-[105] bg-slate-950/90 backdrop-blur-md items-center justify-center p-4" style="display: none;">
+            <div class="hud-modal w-full max-w-md p-5 border border-cyan-400/60 bg-slate-950/95 font-mono-tech space-y-4 shadow-[0_0_45px_rgba(6,182,212,0.35)]">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <div class="text-[10px] text-cyan-400 font-bold tracking-widest uppercase">CÀI ỨNG DỤNG NATIVE TRÊN IOS</div>
+                        <h3 class="text-base font-black text-white uppercase tracking-wide mt-0.5">THÊM PROJECT XENO RA MÀN HÌNH CHÍNH</h3>
+                    </div>
+                    <button type="button" onclick="window.XenoPWA && window.XenoPWA.closeIosGuide()" class="w-8 h-8 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-black text-sm">✕</button>
+                </div>
+                <div class="space-y-2.5 text-xs text-slate-200 leading-relaxed">
+                    <div class="p-2.5 bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <span class="px-2 py-0.5 bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-black text-[11px] shrink-0">BƯỚC 1</span>
+                        <span>Bấm nút <b class="text-cyan-300">Chia sẻ (Share ⎋)</b> ở thanh công cụ phía dưới trình duyệt Safari.</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <span class="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black text-[11px] shrink-0">BƯỚC 2</span>
+                        <span>Cuộn xuống và chọn mục <b class="text-emerald-300">"Thêm vào MH chính" (Add to Home Screen ＋)</b>.</span>
+                    </div>
+                    <div class="p-2.5 bg-slate-900/90 border border-slate-800 flex items-start gap-2.5">
+                        <span class="px-2 py-0.5 bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-[11px] shrink-0">BƯỚC 3</span>
+                        <span>Bấm <b class="text-amber-300">"Thêm" (Add)</b> ở góc phải trên, sau đó mở trực tiếp từ icon <b class="text-white">Project Xeno</b> ngoài màn hình chính để chạy toàn màn hình &amp; chơi Offline 100%!</span>
+                    </div>
+                </div>
+                <button type="button" onclick="window.XenoPWA && window.XenoPWA.closeIosGuide()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider transition">ĐÃ HIỂU — ĐÓNG HƯỚNG DẪN</button>
             </div>
         </div>
 
@@ -5073,6 +5170,6 @@
         </div>
     </div>
 
-    <script src="game.min.js?v=20261230015702"></script>
+    <script src="game.min.js?v=20261230031134"></script>
 </body>
 </html>

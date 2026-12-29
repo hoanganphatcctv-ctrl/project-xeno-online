@@ -28,6 +28,7 @@
 | **06** | [`06_TOI_UU_HIEU_NANG_QUAI_VA_PREWARM_LOG.md`](./06_TOI_UU_HIEU_NANG_QUAI_VA_PREWARM_LOG.md) | Nhật ký khử khựng khi vào map (Zero-Stutter Entry): Pre-warm sprite/decal ngầm trong sảnh, ép GPU biên dịch shader bằng 1x1 blit, và siêu tối ưu AI bầy đàn quái vật $O(1)$ (Flow Field 11.700 ô, cảm biến whiskers, Dijkstra escape). |
 | **07** | [`07_KE_HOACH_VA_TIEN_DO_TRIEN_KHAI_SOLO_PVP_GUN_GAME.md`](./07_KE_HOACH_VA_TIEN_DO_TRIEN_KHAI_SOLO_PVP_GUN_GAME.md) | Đặc tả & tiến độ chế độ Solo 1v1 PvP Gun Game: Đấu trường bóng tối 94%, lướt chiến thuật Q/E vuông góc nòng súng, tiến trình 7 cấp vũ khí, radar sonar ping, và cân bằng TTK 3–5 giây. |
 | **08** | [`08_TOI_UU_HIEU_NANG_COMBAT_SPATIAL_GRID_VA_GC.md`](./08_TOI_UU_HIEU_NANG_COMBAT_SPATIAL_GRID_VA_GC.md) | Quy chuẩn & nhật ký tối ưu hiệu năng sâu: Triệt tiêu rác GC cửa trượt (Zero-Allocation & Fast AABB), Fast Swap-and-Pop $O(1)$ cho hiệu ứng, Circular Cursor $O(1)$ cho pool đạn/hạt nổ, phủ kín Spatial Hash Grid $O(1)$ cho Combat (Drone, Tháp pháo, Hồ axit, Vệt lửa), và Hardware Rasterizer `fillRect` cho hạt nổ. |
+| **09** | [`09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md`](./09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md) | **Bản Nâng Cấp Toàn Diện V3.0**: Vá bảo mật OAuth Proxy + `CacheService` Google Sheets, Dedicated Server v3.0 (Dual-Channel, Reconnect 25s, 2–4P), Flow Field Web Worker, Laser Grid DDA, 2D Raycasted Flashlight Shadows, 4 loài quái mới, Combo Nguyên tố, 8 Chip Perk Roguelite, Alt-Fire `[V]`, 3 chế độ Tháp Pháo `[Y]`, Tactical Ping `[G]`, Endless Survival, Boss Rush 10 Trùm, Đấu Trường Bom & PvP Practice Bot, Spatial Audio, Gamepad API & Analytics. |
 
 ---
 
@@ -46,7 +47,11 @@
 | **Mạng Co-Op Hybrid & Fallback** | `const XENO_COOP`<br>`pushTeammateSnapshot()`<br>`tryNextServer()` | Mạng 60Hz/30Hz LERP + Dead Reckoning. Co-Op Shared Credit (70%/50%), Revive 3.5s + Sóng đẩy lùi 160px. |
 | **Đồ Họa EPIC (Next-Gen Sci-Fi)** | `webglPostProcessor`<br>`this.graphicsTier = 2` | 3 cấp độ (2D Chuẩn, Cao, EPIC). Volumetric God Rays, Glossy Floor Specular, Muzzle Heat Haze, Sci-Fi HDR Diffuse Halo. |
 | **Hộp Tiếp Tế Đạn Dược** | `spawnItemDrop()`<br>`activatePowerup("ammo")` | Tỉ lệ rơi 16% trên sàn đấu, nhặt nạp ngay +35% đạn súng chính và +20% đạn dự trữ. |
-| **Đăng Nhập Google (1-Click)** | `XenoAuth.loginGoogle()`<br>`initGoogleAuth()` | Google Identity Services (GIS). Xác thực dự phòng kép (Vercel Proxy + Apps Script), tự động liên kết/tạo tài khoản, cập nhật Avatar. |
+| **Đăng Nhập Google (1-Click)** | `XenoAuth.loginGoogle()`<br>`initGoogleAuth()` | Google Identity Services (GIS). Xác thực dự phòng kép có chữ ký `_proxy_secret` & kiểm tra `aud` (Vercel Proxy + Apps Script), tự động liên kết/tạo tài khoản, cập nhật Avatar. |
+| **Lõi Hệ Thống V3.0** | `window.XENO_V3`<br>`#xenoV3CombatHUD` | Quản lý Combo Killstreak, Hit Markers, Diegetic Crosshair, Combo Nguyên tố (Sốc Nhiệt & Axit-Điện), Alt-Fire `[V]`, 3 chế độ Tháp Pháo `[Y]`, Tactical Ping `[G]`, Biome Hazards, Gamepad API, Analytics & 10 Huy Chương. |
+| **Chip Perk & Huy Chương** | `#perkSelectModal`<br>`#achievementsModal` | Chọn 1 trong 3 Chip Cấy Ghép mỗi 2 đợt (`[1]/[2]/[3]`) và bảng 10 Huy Chương / Kỷ lục Endless & Boss Rush. |
+| **Chế Độ Đặc Biệt & Bot** | `XENO_V3.startEndlessMode()`<br>`XENO_V3.startBossRushMode()`<br>`TACTICAL_BOMB_STATE` / `PVP_PRACTICE_BOT` | Sinh Tồn Vô Tận, Boss Rush 10 Trùm, Đấu Trường Bom Best-of-5 (Bot + Online) và AI Bot tập luyện Solo 1v1 PvP. |
+| **Worker & Raycast Shadows** | `initFlowFieldWorker()`<br>`castFlashlightVisibilityCone()`<br>`insertEnemyIntoSpatialGrid()` | Đẩy Flow Field 11.700 ô sang Inline Web Worker, đổ bóng đèn pin 2D 36 tia có tinh chỉnh nhị phân, chèn quái mới $O(1)$ và Laser Grid DDA. |
 
 ---
 

@@ -1,11 +1,12 @@
-﻿// Project Xeno: Reloaded - PWA Service Worker v3.0 (Offline-First Media + Network-First Shell)
-const CACHE_NAME = 'project-xeno-v3.0-20261230015702';
+﻿// Project Xeno: Reloaded - PWA Service Worker v3.1 (100% Offline-First Native App Edition)
+const CACHE_NAME = 'project-xeno-v3.1-20261230031134';
 const MEDIA_CACHE_NAME = 'project-xeno-media-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/?source=pwa',
   '/game.min.js',
+  '/styles.min.css',
   '/manifest.json',
   '/favicon.ico',
   '/favicon.png',
@@ -54,6 +55,26 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
+  // Cache-First cho Google Fonts (Inter & JetBrains Mono) để hiển thị font sắc nét ngay cả khi Offline 100%
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.open(MEDIA_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const fresh = await fetch(req);
+          if (fresh && (fresh.status === 200 || fresh.type === 'opaque')) {
+            cache.put(req, fresh.clone()).catch(() => {});
+          }
+          return fresh;
+        } catch (err) {
+          return new Response('', { status: 200, headers: { 'Content-Type': 'text/css' } });
+        }
+      })
+    );
+    return;
+  }
+
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
@@ -74,7 +95,6 @@ self.addEventListener('fetch', (event) => {
       caches.open(MEDIA_CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(req);
         if (cached) {
-          // Cập nhật ngầm không chặn hiển thị
           fetch(req).then((fresh) => {
             if (fresh && fresh.status === 200) cache.put(req, fresh.clone()).catch(() => {});
           }).catch(() => {});
@@ -94,7 +114,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First với Cache Fallback cho HTML/JS shell
+  // Network-First với Cache Fallback cho HTML/JS/CSS shell (hỗ trợ cả query string ?v=... qua ignoreSearch)
   event.respondWith(
     fetch(req)
       .then((response) => {
@@ -119,8 +139,8 @@ self.addEventListener('fetch', (event) => {
           if (cachedIndex) return cachedIndex;
         }
 
-        return new Response('Network error occurred', {
-          status: 408,
+        return new Response('Offline cache miss', {
+          status: 503,
           headers: { 'Content-Type': 'text/plain' }
         });
       })

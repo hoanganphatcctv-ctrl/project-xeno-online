@@ -164,12 +164,21 @@ Nhằm đảm bảo đồng đội di chuyển mượt mà 60 FPS mà không b�
 
 ---
 
-## 📱 8. CHUẨN HÓA CÀI ĐẶT ỨNG DỤNG PWA SHORTCUT & CHẠY ĐỘC LẬP (STANDALONE)
+## 📱 8. CHUẨN HÓA ỨNG DỤNG DI ĐỘNG NATIVE-GRADE PWA (ANDROID & IOS OFFLINE 100%)
 
-* **Khắc phục lỗi PWA Shortcut Chrome không mở được**:
-  * Đặt `display: "standalone"`, `display_override: ["standalone", "minimal-ui"]` và `orientation: "any"` trong `manifest.json`.
-  * Service Worker (`sw.js` v2.1.0) pre-cache route gốc `/?source=pwa` để đảm bảo khởi động ứng dụng tức thì ngay cả khi ứng dụng Chrome đang đóng hoàn toàn.
-  * Loại bỏ lệnh gọi cưỡng bức toàn màn hình `forceLandscapeAndFullscreen()` trong quá trình khởi động tự động (`bootGameEngine()`), tuân thủ nghiêm ngặt chính sách bảo mật trình duyệt yêu cầu cử chỉ người dùng (User Gesture).
+* **Cài đặt 1 chạm & Hướng dẫn iOS tích hợp (`window.XenoPWA`)**:
+  * Nút **`CÀI APP`** (`#btnPwaInstallNav`) trên thanh điều hướng Sảnh chờ tự động ẩn khi đang chạy ở chế độ App độc lập (`display-mode: standalone`).
+  * Android / Chrome / Edge: bắt `beforeinstallprompt` và gọi thẳng `.prompt()` cài 1 chạm.
+  * iOS Safari (iPhone/iPad): tự nhận diện iOS và mở modal hướng dẫn 3 bước trực quan (`#pwaIosGuideModal`: *Chia sẻ ➔ Thêm vào MH chính ➔ Thêm*).
+  * `manifest.json` chuẩn hóa với `display_override: ["fullscreen", "standalone", "minimal-ui"]`, `launch_handler: { client_mode: ["focus-existing", "auto"] }` (tránh mở trùng nhiều cửa sổ app), `prefer_related_applications: false` và `shortcuts`.
+* **Chơi Offline 100% không vỡ giao diện (Static Offline CSS + Service Worker v3.1)**:
+  * Cả `build.cjs` (Vercel) và `build_minified.ps1` (Local Windows) đều biên dịch tĩnh toàn bộ Tailwind CSS (cả class HTML tĩnh lẫn class động trong JS) thành **`dist/styles.min.css`** và gỡ bỏ hoàn toàn `<script src="https://cdn.tailwindcss.com">` khỏi bản phát hành `dist/index.html`.
+  * Service Worker (`sw.js` v3.1) pre-cache `/styles.min.css`, `/game.min.js`, `/?source=pwa`, đồng thời Cache-First cho toàn bộ `/assets/`, `/audio/`, `/map/` và Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`).
+* **Trải nghiệm cảm giác Native (Safe-Area, Wake Lock, Vòng đời App & Update an toàn)**:
+  * **Safe-Area Insets (`env(safe-area-inset-*)`)** & `overscroll-behavior: none` + `-webkit-tap-highlight-color: transparent`: Tự né Tai thỏ / Dynamic Island / Thanh Home trên iPhone & Android đục lỗ mà không dịch chuyển 1 pixel nào trên PC.
+  * **Screen Wake Lock API (`XenoPWA.requestWakeLock`)**: Tự giữ màn hình luôn sáng khi chơi game hoặc dùng tay cầm Bluetooth, tự cấp lại khi quay về ứng dụng.
+  * **Vòng đời App (`visibilitychange` / `pagehide` / `pageshow`)**: Khi có cuộc gọi đến hoặc ẩn ứng dụng ra nền, tự động lưu tiến trình, nhả phím kẹt, tạm dừng nhạc nền & WebAudio `AudioContext`, đồng thời tự động **Tạm Dừng (Pause)** trận Solo tránh chết oan; tự khôi phục âm thanh khi quay lại.
+  * **Cập nhật an toàn không văng trận (`#pwaUpdateBanner`)**: Service Worker mới không còn ép `window.location.reload()` ngay giữa trận Boss mà hiển thị thanh thông báo `[CẬP NHẬT NGAY]` gọn gàng để người chơi chủ động lưu tiến trình & làm mới.
 
 ---
 
@@ -217,5 +226,15 @@ Hệ thống hỗ trợ đồng bộ hiển thị và tác chiến mượt mà c
 5. **Cơ chế Chống Rớt Gói Tin (Reconciliation Loop)**:
    * Bản tin `SYNC_ENEMIES` của Host và `input` của Client định kỳ gửi kèm danh sách mảng pháo đang hoạt động (`turrets: syncedTurrets`).
    * Máy đối phương tự động đối soát và đồng bộ lại nếu có gói tin UDP/WebRTC bị thất thoát.
+
+---
+
+## 🚀 11. NÂNG CẤP DEDICATED SERVER V3.0 (DUAL-CHANNEL, RECONNECT 25S, 2–4P & BOMB ONLINE)
+
+Từ phiên bản **V3.0**, máy chủ [`backend/server.js`](../backend/server.js) được gia cố toàn diện:
+1. **Bảo vệ Tài nguyên & Chống Spam**: Giới hạn gói tin tối đa `maxHttpBufferSize: 64KB`, Rate Limiter per-socket (180 gói tick/s, 30 thao tác phòng/phút) và Stale Room GC tự dọn phòng trống/treo quá 20 phút mỗi 60 giây.
+2. **Cửa sổ Kết nối lại 25 giây (`reconnect_room`)**: Khi đang trong trận mà rớt mạng 4G/Wi-Fi thoáng qua, server giữ nguyên slot người chơi bằng `reconnectToken` trong 25 giây và thông báo `peer_connection_unstable` thay vì hủy phòng tức thì.
+3. **Dual-Channel Relay**: Tách `sync_pos` và `SYNC_ENEMIES` sang `socket.volatile.to(room)` để loại bỏ Head-of-Line Blocking trên mạng yếu, giữ kênh tin cậy cho sự kiện sinh tử (`ENEMY_DIE`, `revive_success`, `tactical_ping`, `bomb_event`).
+4. **Hỗ trợ 2–4 Người chơi & Chế độ Mới**: Quản lý người chơi qua `players: Map<socketId, PlayerSlot>` (`maxPlayers: 2 | 4`), đồng bộ chế độ **Đấu Trường Bom Online (`bomb_defusal`)**, **Endless**, và **Tactical Ping (`[G]`)**. Chi tiết đầy đủ xem tại [`09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md`](./09_NANG_CAP_TOAN_DIEN_V3_COMBAT_AI_NETCODE_BAO_MAT.md).
 
 
