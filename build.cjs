@@ -95,8 +95,29 @@ async function processHtmlAndMinifyJs() {
     // 1. Ghi file game.min.js riêng
     fs.writeFileSync(path.join(DIST_DIR, 'game.min.js'), minifiedJs, 'utf8');
 
+    // 1B. Biên dịch Tailwind CSS tĩnh nếu môi trường Node có tailwindcss CLI (tối ưu khởi động & PWA offline 100%)
+    let finalHtmlBefore = htmlBefore;
+    try {
+      const { execFileSync } = require('child_process');
+      const twBin = path.join(ROOT_DIR, 'frontend', 'node_modules', '.bin', process.platform === 'win32' ? 'tailwindcss.cmd' : 'tailwindcss');
+      const twInput = path.join(ROOT_DIR, 'frontend', 'src', 'index.css');
+      const twOut = path.join(DIST_DIR, 'styles.min.css');
+      if (fs.existsSync(twBin) && fs.existsSync(twInput)) {
+        execFileSync(twBin, ['-i', twInput, '-o', twOut, '--content', htmlSrc, '--minify'], { stdio: 'pipe', timeout: 25000 });
+        if (fs.existsSync(twOut) && fs.statSync(twOut).size > 1024) {
+          finalHtmlBefore = finalHtmlBefore.replace(
+            '<script src="https://cdn.tailwindcss.com"></script>',
+            '<link rel="stylesheet" href="styles.min.css">'
+          );
+          console.log(`[SUCCESS] Đã biên dịch Tailwind CSS tĩnh (${(fs.statSync(twOut).size / 1024).toFixed(1)} KB) thay thế runtime CDN!`);
+        }
+      }
+    } catch (twErr) {
+      console.warn('[INFO] Giữ nguyên Tailwind CDN fallback:', twErr.message);
+    }
+
     // 2. Ghi file index.html mới đã tách script
-    const newHtml = htmlBefore + '<script src="game.min.js"></script>' + htmlAfter;
+    const newHtml = finalHtmlBefore + '<script src="game.min.js"></script>' + htmlAfter;
     fs.writeFileSync(path.join(DIST_DIR, 'index.html'), newHtml, 'utf8');
     console.log(`[SUCCESS] Đã tách file index.html (~${(newHtml.length / 1024).toFixed(1)} KB) và game.min.js (~${(minifiedJs.length / 1024).toFixed(1)} KB).`);
   } else {

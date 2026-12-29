@@ -2555,8 +2555,37 @@
                 </div>
             </div>
 
-            <!-- BOTTOM-RIGHT: MAP & DIFFICULTY BAR + GIANT GREEN ACTION BUTTON -->
+            <!-- BOTTOM-RIGHT: QUICK MODES + MAP & DIFFICULTY BAR + GIANT GREEN ACTION BUTTON -->
             <div class="flex flex-col gap-2 w-full lg:w-[360px] shrink-0">
+                <!-- Quick Special Modes Row (Endless, Boss Rush, Bomb Defusal, Solo PvP Bot, Medals) -->
+                <div class="grid grid-cols-5 gap-1 font-mono-tech">
+                    <button onclick="window.XENO_V3 && window.XENO_V3.startEndlessMode()"
+                            class="px-1.5 py-1.5 rounded-none bg-purple-950/85 hover:bg-purple-900/90 border border-purple-400/50 text-purple-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Sinh Tồn Vô Tận — Đợt quái không giới hạn & chọn Chip Perk">
+                        ENDLESS
+                    </button>
+                    <button onclick="window.XENO_V3 && window.XENO_V3.startBossRushMode()"
+                            class="px-1.5 py-1.5 rounded-none bg-rose-950/85 hover:bg-rose-900/90 border border-rose-400/50 text-rose-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Boss Rush — Đấu liên hoàn 10 Trùm tối thượng">
+                        BOSS RUSH
+                    </button>
+                    <button onclick="window.startBombDefusalPracticeMatch && window.startBombDefusalPracticeMatch()"
+                            class="px-1.5 py-1.5 rounded-none bg-amber-950/85 hover:bg-amber-900/90 border border-amber-400/50 text-amber-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Đấu Trường Bom — Đặt/Gỡ bom C4 chiến thuật">
+                        ĐẤU BOM
+                    </button>
+                    <button onclick="window.startSoloPvPPracticeMatch && window.startSoloPvPPracticeMatch()"
+                            class="px-1.5 py-1.5 rounded-none bg-sky-950/85 hover:bg-sky-900/90 border border-sky-400/50 text-sky-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Solo 1v1 Gun Game tập luyện với AI Bot">
+                        1V1 BOT
+                    </button>
+                    <button onclick="window.XENO_V3 && window.XENO_V3.openAchievementsModal()"
+                            class="px-1.5 py-1.5 rounded-none bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/50 text-emerald-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Huy Chương & Thành Tựu Tác Chiến">
+                        HUY CHƯƠNG
+                    </button>
+                </div>
+
                 <!-- Co-op Online Multiplayer Button -->
                 <button onclick="window.openCoopModal()"
                         class="w-full px-3.5 py-2 rounded-none bg-gradient-to-r from-cyan-950/90 via-slate-900/90 to-slate-950/90 hover:from-cyan-900/90 border border-cyan-400/60 hover:border-cyan-300 flex items-center justify-between transition shadow-lg group">
@@ -2564,10 +2593,10 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
                         <div class="text-left min-w-0">
                             <div class="text-xs font-black text-cyan-200 tracking-wider uppercase font-mono-tech truncate">
-                                TÁC CHIẾN ONLINE_(TEAM 2)
+                                TÁC CHIẾN ONLINE (CO-OP / PVP / BOM)
                             </div>
                             <div id="coopLobbySubtext" class="text-[9px] font-mono-tech text-slate-400 truncate">
-                                Sát cánh cùng đồng đội
+                                Hỗ trợ 2-4 người • Reconnect 25s • 90Hz
                             </div>
                         </div>
                     </div>
@@ -4362,6 +4391,7 @@
                             COMPLETED
                         </h2>
                         <div id="winSubDetailText" class="hidden text-xs sm:text-sm font-mono-tech tracking-wider uppercase mt-1.5 font-bold"></div>
+                        <div id="winAnalyticsStrip" class="hidden mt-2 px-3 py-1 bg-slate-950/75 border border-cyan-400/35 text-[10px] font-mono-tech text-cyan-200 tracking-wide"></div>
                     </div>
 
                     <!-- Bottom Tech Line with Center Trapezoid Step-Up Notch -->
@@ -4600,18 +4630,21 @@
                     </div>
                 </div>
 
-                <!-- Hàng 1.5: Chọn Chế Độ Tác Chiến (Co-Op Chiến Dịch vs Solo 1v1 Gun Game) -->
+                <!-- Hàng 1.5: Chọn Chế Độ Tác Chiến (Co-Op / Solo 1v1 Gun Game / Đấu Trường Bom Online) -->
                 <div class="p-2.5 bg-slate-950 border border-slate-800 flex flex-col gap-1.5">
                     <div class="flex items-center justify-between text-[10px]">
                         <span class="text-slate-400 font-bold uppercase">CHẾ ĐỘ TÁC CHIẾN</span>
                         <span id="coopHostModeLabel" class="text-cyan-400 font-bold uppercase">CO-OP BẮN QUÁI</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <button id="coopModeCoopBtn" type="button" onclick="window.setCoopGameMode('campaign')" class="py-1.5 px-2 text-xs font-black uppercase transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-pointer">
-                            CO-OP BẮN QUÁI
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="coopModeCoopBtn" type="button" onclick="window.setCoopGameMode('campaign')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-pointer">
+                            CO-OP QUÁI
                         </button>
-                        <button id="coopModePvpBtn" type="button" onclick="window.setCoopGameMode('pvp_gungame')" class="py-1.5 px-2 text-xs font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
-                            SOLO 1V1 GUN GAME
+                        <button id="coopModePvpBtn" type="button" onclick="window.setCoopGameMode('pvp_gungame')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
+                            1V1 GUN GAME
+                        </button>
+                        <button id="coopModeBombBtn" type="button" onclick="window.setCoopGameMode('bomb_defusal')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
+                            ĐẤU BOM
                         </button>
                     </div>
                 </div>
@@ -4739,6 +4772,9 @@
                 </div>
             </div>
 
+            <!-- Post-Match Tactical Analytics Strip -->
+            <div id="overAnalyticsStrip" class="hidden bg-slate-950/90 p-2.5 border border-cyan-500/30 text-[10px] font-mono-tech text-slate-300 text-left leading-relaxed"></div>
+
             <div class="flex flex-col sm:flex-row gap-2 pt-1 font-mono-tech">
                 <button onclick="window.initCampaign()" class="flex-1 py-3 px-4 rounded-none bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5 uppercase tracking-wider">
                     <span>CHƠI LẠI</span>
@@ -4747,6 +4783,62 @@
                     <span>VỀ SẢNH / ĐỔI MAP</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         10B. XENO V3 TACTICAL HUD (COMBO, ALT-FIRE [V], TURRET TYPE [Y], PING [G])
+         + ROGUELITE IMPLANT PERK MODAL + ACHIEVEMENTS MODAL
+         ========================================================================== -->
+    <div id="xenoV3CombatHUD" class="hidden fixed bottom-20 left-3 z-20 pointer-events-none flex flex-col gap-1.5 font-mono-tech select-none">
+        <div id="v3ComboBadge" class="hidden px-2.5 py-1 bg-amber-950/85 border border-amber-400/70 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_16px_rgba(245,158,11,0.45)]">
+            COMBO x2 • +15% TIỀN
+        </div>
+        <div class="flex items-center gap-1.5 text-[10px]">
+            <div class="px-2 py-0.5 bg-slate-950/85 border border-cyan-500/40 text-cyan-300 font-bold">
+                ALT-FIRE [V]: <span id="v3AltFireStatus" class="text-emerald-400 font-black">SẴN</span>
+            </div>
+            <div class="px-2 py-0.5 bg-slate-950/85 border border-indigo-500/40 text-indigo-300 font-bold">
+                PHÁO [Y]: <span id="v3TurretTypeLabel" class="text-amber-300 font-black">LIÊN THANH</span>
+            </div>
+            <div class="hidden sm:block px-2 py-0.5 bg-slate-950/85 border border-slate-700 text-slate-400 font-bold">
+                PING [G]
+            </div>
+        </div>
+        <div id="v3ActivePerksRow" class="flex flex-wrap gap-1 max-w-[300px]"></div>
+    </div>
+
+    <!-- MODAL CHỌN CHIP CẤY GHÉP ROGUELITE (PERK IMPLANTS) -->
+    <div id="perkSelectModal" class="hidden fixed inset-0 z-50 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-4 select-none">
+        <div class="hud-modal rounded-none max-w-2xl w-full p-5 border-2 border-cyan-400/70 bg-[#060c18]/98 shadow-[0_0_55px_rgba(6,182,212,0.35)] flex flex-col gap-4 font-mono-tech">
+            <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2.5">
+                <div>
+                    <div class="text-[10px] text-cyan-400 font-extrabold uppercase tracking-widest">CẤY GHÉP CHIP CHIẾN THUẬT // TACTICAL IMPLANT</div>
+                    <h3 class="text-lg font-black text-white uppercase tracking-wide mt-0.5">CHỌN 1 TRONG 3 NÂNG CẤP ĐỘT BIẾN</h3>
+                </div>
+                <button onclick="window.XENO_V3 && window.XENO_V3.closePerkModal()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold uppercase cursor-pointer">
+                    BỎ QUA [ESC]
+                </button>
+            </div>
+            <div id="perkCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            <div class="text-[10px] text-slate-400 text-center">Bấm trực tiếp vào thẻ hoặc nhấn phím <b class="text-cyan-300">[1] [2] [3]</b> để kích hoạt tức thì</div>
+        </div>
+    </div>
+
+    <!-- MODAL HUY CHƯƠNG & THÀNH TỰU TÁC CHIẾN -->
+    <div id="achievementsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 select-none">
+        <div class="hud-modal rounded-none max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 border-2 border-emerald-400/60 bg-[#060c18]/98 shadow-[0_0_55px_rgba(16,185,129,0.28)] flex flex-col gap-3 font-mono-tech">
+            <div class="flex items-center justify-between border-b border-emerald-500/30 pb-2.5">
+                <div>
+                    <div class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest">HỒ SƠ VINH DANH // ACHIEVEMENTS &amp; RECORDS</div>
+                    <h3 class="text-lg font-black text-white uppercase">HUY CHƯƠNG CHIẾN TRƯỜNG &amp; KỶ LỤC</h3>
+                </div>
+                <button onclick="window.XENO_V3 && window.XENO_V3.closeAchievementsModal()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase cursor-pointer">
+                    ĐÓNG
+                </button>
+            </div>
+            <div id="achievementsRecordsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-950/90 p-2.5 border border-slate-800 text-[10px]"></div>
+            <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
     </div>
 
@@ -4981,6 +5073,6 @@
         </div>
     </div>
 
-    <script src="game.min.js?v=20261109165023"></script>
+    <script src="game.min.js?v=20261230015702"></script>
 </body>
 </html>

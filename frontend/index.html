@@ -2555,8 +2555,37 @@
                 </div>
             </div>
 
-            <!-- BOTTOM-RIGHT: MAP & DIFFICULTY BAR + GIANT GREEN ACTION BUTTON -->
+            <!-- BOTTOM-RIGHT: QUICK MODES + MAP & DIFFICULTY BAR + GIANT GREEN ACTION BUTTON -->
             <div class="flex flex-col gap-2 w-full lg:w-[360px] shrink-0">
+                <!-- Quick Special Modes Row (Endless, Boss Rush, Bomb Defusal, Solo PvP Bot, Medals) -->
+                <div class="grid grid-cols-5 gap-1 font-mono-tech">
+                    <button onclick="window.XENO_V3 && window.XENO_V3.startEndlessMode()"
+                            class="px-1.5 py-1.5 rounded-none bg-purple-950/85 hover:bg-purple-900/90 border border-purple-400/50 text-purple-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Sinh Tồn Vô Tận — Đợt quái không giới hạn & chọn Chip Perk">
+                        ENDLESS
+                    </button>
+                    <button onclick="window.XENO_V3 && window.XENO_V3.startBossRushMode()"
+                            class="px-1.5 py-1.5 rounded-none bg-rose-950/85 hover:bg-rose-900/90 border border-rose-400/50 text-rose-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Boss Rush — Đấu liên hoàn 10 Trùm tối thượng">
+                        BOSS RUSH
+                    </button>
+                    <button onclick="window.startBombDefusalPracticeMatch && window.startBombDefusalPracticeMatch()"
+                            class="px-1.5 py-1.5 rounded-none bg-amber-950/85 hover:bg-amber-900/90 border border-amber-400/50 text-amber-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Đấu Trường Bom — Đặt/Gỡ bom C4 chiến thuật">
+                        ĐẤU BOM
+                    </button>
+                    <button onclick="window.startSoloPvPPracticeMatch && window.startSoloPvPPracticeMatch()"
+                            class="px-1.5 py-1.5 rounded-none bg-sky-950/85 hover:bg-sky-900/90 border border-sky-400/50 text-sky-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Solo 1v1 Gun Game tập luyện với AI Bot">
+                        1V1 BOT
+                    </button>
+                    <button onclick="window.XENO_V3 && window.XENO_V3.openAchievementsModal()"
+                            class="px-1.5 py-1.5 rounded-none bg-emerald-950/85 hover:bg-emerald-900/90 border border-emerald-400/50 text-emerald-200 text-[9px] font-black uppercase tracking-tight transition text-center leading-tight"
+                            title="Huy Chương & Thành Tựu Tác Chiến">
+                        HUY CHƯƠNG
+                    </button>
+                </div>
+
                 <!-- Co-op Online Multiplayer Button -->
                 <button onclick="window.openCoopModal()"
                         class="w-full px-3.5 py-2 rounded-none bg-gradient-to-r from-cyan-950/90 via-slate-900/90 to-slate-950/90 hover:from-cyan-900/90 border border-cyan-400/60 hover:border-cyan-300 flex items-center justify-between transition shadow-lg group">
@@ -2564,10 +2593,10 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
                         <div class="text-left min-w-0">
                             <div class="text-xs font-black text-cyan-200 tracking-wider uppercase font-mono-tech truncate">
-                                TÁC CHIẾN ONLINE_(TEAM 2)
+                                TÁC CHIẾN ONLINE (CO-OP / PVP / BOM)
                             </div>
                             <div id="coopLobbySubtext" class="text-[9px] font-mono-tech text-slate-400 truncate">
-                                Sát cánh cùng đồng đội
+                                Hỗ trợ 2-4 người • Reconnect 25s • 90Hz
                             </div>
                         </div>
                     </div>
@@ -4362,6 +4391,7 @@
                             COMPLETED
                         </h2>
                         <div id="winSubDetailText" class="hidden text-xs sm:text-sm font-mono-tech tracking-wider uppercase mt-1.5 font-bold"></div>
+                        <div id="winAnalyticsStrip" class="hidden mt-2 px-3 py-1 bg-slate-950/75 border border-cyan-400/35 text-[10px] font-mono-tech text-cyan-200 tracking-wide"></div>
                     </div>
 
                     <!-- Bottom Tech Line with Center Trapezoid Step-Up Notch -->
@@ -4600,18 +4630,21 @@
                     </div>
                 </div>
 
-                <!-- Hàng 1.5: Chọn Chế Độ Tác Chiến (Co-Op Chiến Dịch vs Solo 1v1 Gun Game) -->
+                <!-- Hàng 1.5: Chọn Chế Độ Tác Chiến (Co-Op / Solo 1v1 Gun Game / Đấu Trường Bom Online) -->
                 <div class="p-2.5 bg-slate-950 border border-slate-800 flex flex-col gap-1.5">
                     <div class="flex items-center justify-between text-[10px]">
                         <span class="text-slate-400 font-bold uppercase">CHẾ ĐỘ TÁC CHIẾN</span>
                         <span id="coopHostModeLabel" class="text-cyan-400 font-bold uppercase">CO-OP BẮN QUÁI</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <button id="coopModeCoopBtn" type="button" onclick="window.setCoopGameMode('campaign')" class="py-1.5 px-2 text-xs font-black uppercase transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-pointer">
-                            CO-OP BẮN QUÁI
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="coopModeCoopBtn" type="button" onclick="window.setCoopGameMode('campaign')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-pointer">
+                            CO-OP QUÁI
                         </button>
-                        <button id="coopModePvpBtn" type="button" onclick="window.setCoopGameMode('pvp_gungame')" class="py-1.5 px-2 text-xs font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
-                            SOLO 1V1 GUN GAME
+                        <button id="coopModePvpBtn" type="button" onclick="window.setCoopGameMode('pvp_gungame')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
+                            1V1 GUN GAME
+                        </button>
+                        <button id="coopModeBombBtn" type="button" onclick="window.setCoopGameMode('bomb_defusal')" class="py-1.5 px-1.5 text-[11px] font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer">
+                            ĐẤU BOM
                         </button>
                     </div>
                 </div>
@@ -4739,6 +4772,9 @@
                 </div>
             </div>
 
+            <!-- Post-Match Tactical Analytics Strip -->
+            <div id="overAnalyticsStrip" class="hidden bg-slate-950/90 p-2.5 border border-cyan-500/30 text-[10px] font-mono-tech text-slate-300 text-left leading-relaxed"></div>
+
             <div class="flex flex-col sm:flex-row gap-2 pt-1 font-mono-tech">
                 <button onclick="window.initCampaign()" class="flex-1 py-3 px-4 rounded-none bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-lg transition flex items-center justify-center gap-1.5 uppercase tracking-wider">
                     <span>CHƠI LẠI</span>
@@ -4747,6 +4783,62 @@
                     <span>VỀ SẢNH / ĐỔI MAP</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         10B. XENO V3 TACTICAL HUD (COMBO, ALT-FIRE [V], TURRET TYPE [Y], PING [G])
+         + ROGUELITE IMPLANT PERK MODAL + ACHIEVEMENTS MODAL
+         ========================================================================== -->
+    <div id="xenoV3CombatHUD" class="hidden fixed bottom-20 left-3 z-20 pointer-events-none flex flex-col gap-1.5 font-mono-tech select-none">
+        <div id="v3ComboBadge" class="hidden px-2.5 py-1 bg-amber-950/85 border border-amber-400/70 text-amber-300 text-xs font-black tracking-wider uppercase shadow-[0_0_16px_rgba(245,158,11,0.45)]">
+            COMBO x2 • +15% TIỀN
+        </div>
+        <div class="flex items-center gap-1.5 text-[10px]">
+            <div class="px-2 py-0.5 bg-slate-950/85 border border-cyan-500/40 text-cyan-300 font-bold">
+                ALT-FIRE [V]: <span id="v3AltFireStatus" class="text-emerald-400 font-black">SẴN</span>
+            </div>
+            <div class="px-2 py-0.5 bg-slate-950/85 border border-indigo-500/40 text-indigo-300 font-bold">
+                PHÁO [Y]: <span id="v3TurretTypeLabel" class="text-amber-300 font-black">LIÊN THANH</span>
+            </div>
+            <div class="hidden sm:block px-2 py-0.5 bg-slate-950/85 border border-slate-700 text-slate-400 font-bold">
+                PING [G]
+            </div>
+        </div>
+        <div id="v3ActivePerksRow" class="flex flex-wrap gap-1 max-w-[300px]"></div>
+    </div>
+
+    <!-- MODAL CHỌN CHIP CẤY GHÉP ROGUELITE (PERK IMPLANTS) -->
+    <div id="perkSelectModal" class="hidden fixed inset-0 z-50 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-4 select-none">
+        <div class="hud-modal rounded-none max-w-2xl w-full p-5 border-2 border-cyan-400/70 bg-[#060c18]/98 shadow-[0_0_55px_rgba(6,182,212,0.35)] flex flex-col gap-4 font-mono-tech">
+            <div class="flex items-center justify-between border-b border-cyan-500/30 pb-2.5">
+                <div>
+                    <div class="text-[10px] text-cyan-400 font-extrabold uppercase tracking-widest">CẤY GHÉP CHIP CHIẾN THUẬT // TACTICAL IMPLANT</div>
+                    <h3 class="text-lg font-black text-white uppercase tracking-wide mt-0.5">CHỌN 1 TRONG 3 NÂNG CẤP ĐỘT BIẾN</h3>
+                </div>
+                <button onclick="window.XENO_V3 && window.XENO_V3.closePerkModal()" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold uppercase cursor-pointer">
+                    BỎ QUA [ESC]
+                </button>
+            </div>
+            <div id="perkCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            <div class="text-[10px] text-slate-400 text-center">Bấm trực tiếp vào thẻ hoặc nhấn phím <b class="text-cyan-300">[1] [2] [3]</b> để kích hoạt tức thì</div>
+        </div>
+    </div>
+
+    <!-- MODAL HUY CHƯƠNG & THÀNH TỰU TÁC CHIẾN -->
+    <div id="achievementsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 select-none">
+        <div class="hud-modal rounded-none max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 border-2 border-emerald-400/60 bg-[#060c18]/98 shadow-[0_0_55px_rgba(16,185,129,0.28)] flex flex-col gap-3 font-mono-tech">
+            <div class="flex items-center justify-between border-b border-emerald-500/30 pb-2.5">
+                <div>
+                    <div class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-widest">HỒ SƠ VINH DANH // ACHIEVEMENTS &amp; RECORDS</div>
+                    <h3 class="text-lg font-black text-white uppercase">HUY CHƯƠNG CHIẾN TRƯỜNG &amp; KỶ LỤC</h3>
+                </div>
+                <button onclick="window.XENO_V3 && window.XENO_V3.closeAchievementsModal()" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs uppercase cursor-pointer">
+                    ĐÓNG
+                </button>
+            </div>
+            <div id="achievementsRecordsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-950/90 p-2.5 border border-slate-800 text-[10px]"></div>
+            <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
     </div>
 
@@ -7927,6 +8019,26 @@
                 bodyColor: "#9333ea", carapaceColor: "#3b0764", eyeColor: "#4ade80", legs: 4,
                 ranged: true, isElite: true, burstTriShot: true
             },
+            swarmer: {
+                name: "Volatile Swarmer", hp: 44, speed: 3.18, radius: 13, damage: 16, reward: 6,
+                bodyColor: "#84cc16", carapaceColor: "#3f6212", eyeColor: "#fde047", legs: 3,
+                volatileExploder: true
+            },
+            weaver: {
+                name: "Aegis Weaver", hp: 135, speed: 1.85, radius: 17, damage: 10, reward: 14,
+                bodyColor: "#06b6d4", carapaceColor: "#164e63", eyeColor: "#a5f3fc", legs: 4,
+                ranged: true, shieldWeaver: true
+            },
+            lurker: {
+                name: "Phase Lurker", hp: 105, speed: 2.95, radius: 15, damage: 17, reward: 12,
+                bodyColor: "#6366f1", carapaceColor: "#1e1b4b", eyeColor: "#e879f9", legs: 4,
+                stealthLurker: true
+            },
+            goliath: {
+                name: "Siege Goliath", hp: 390, speed: 1.38, radius: 25, damage: 24, reward: 22,
+                bodyColor: "#d97706", carapaceColor: "#451a03", eyeColor: "#fbbf24", legs: 4,
+                frontArmored: true
+            },
             boss: {
                 name: "OMEGA BEHEMOTH", hp: 4200, speed: 1.50, radius: 40, damage: 30, reward: 400,
                 bodyColor: "#991b1b", carapaceColor: "#1e1b4b", eyeColor: "#f43f5e", legs: 4, isBoss: true
@@ -8206,6 +8318,7 @@
                 name: "[BOT] TACTICAL VIPER",
                 x: 4100,
                 y: 750,
+                radius: 16,
                 vx: 0, vy: 0,
                 angle: Math.PI,
                 hp: 100, maxHp: 100,
@@ -8215,10 +8328,203 @@
                 state: "patrol",
                 shootCooldown: 0,
                 laserAngle: 0,
-                defuseProgress: 0
-            }
+                defuseProgress: 0,
+                strafeDir: 1,
+                strafeTimer: 0,
+                stuckFrames: 0,
+                lastX: 4100,
+                lastY: 750
+            },
+            roundNumber: 1,
+            maxWins: 3
         };
         window.TACTICAL_BOMB_STATE = TACTICAL_BOMB_STATE;
+
+        // SMART AI BOT CHO CHẾ ĐỘ SOLO 1V1 PVP TẬP LUYỆN (TÍCH HỢP TRỰC TIẾP VỚI window.teammate)
+        const PVP_PRACTICE_BOT = {
+            active: false,
+            targetX: 1200,
+            targetY: 900,
+            shootCooldown: 0,
+            dashCooldown: 0,
+            dashTimer: 0,
+            dashVx: 0,
+            dashVy: 0,
+            respawnTimer: 0,
+            strafeDir: 1,
+            strafeTimer: 0,
+            lastHeardX: 0,
+            lastHeardY: 0,
+            heardTimer: 0
+        };
+        window.PVP_PRACTICE_BOT = PVP_PRACTICE_BOT;
+
+        function steerBotToward(botEntity, tx, ty, speed) {
+            const dx = tx - botEntity.x;
+            const dy = ty - botEntity.y;
+            const dist = Math.hypot(dx, dy) || 0.001;
+            let dirX = dx / dist;
+            let dirY = dy / dist;
+
+            // Nếu bị tường chắn tầm nhìn, dùng cảm biến Whiskers 8 góc để luồn qua cửa trượt & hành lang
+            if (!hasLineOfSight(botEntity.x, botEntity.y, tx, ty)) {
+                const baseAng = Math.atan2(dy, dx);
+                const probeOffsets = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.8, -1.8, Math.PI];
+                let bestScore = -1e9;
+                let bestAng = baseAng;
+                for (let k = 0; k < probeOffsets.length; k++) {
+                    const ang = baseAng + probeOffsets[k];
+                    const px = botEntity.x + Math.cos(ang) * 58;
+                    const py = botEntity.y + Math.sin(ang) * 58;
+                    if (!circleHitsStaticObstacle(px, py, (botEntity.radius || 16) + 2)) {
+                        const align = Math.cos(probeOffsets[k]);
+                        const newDist = Math.hypot(tx - px, ty - py);
+                        const score = (dist - newDist) * 0.08 + align * 1.4;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestAng = ang;
+                        }
+                    }
+                }
+                dirX = Math.cos(bestAng);
+                dirY = Math.sin(bestAng);
+            }
+
+            botEntity.vx = dirX * speed;
+            botEntity.vy = dirY * speed;
+            botEntity.x += botEntity.vx;
+            botEntity.y += botEntity.vy;
+            resolveWallSliding(botEntity);
+            return { dx, dy, dist };
+        }
+
+        function updateSoloPvPPracticeBot() {
+            if (window.gameMode !== "pvp_gungame" || isCoopActive() || !PVP_PRACTICE_BOT.active || PVP_GUNGAME_STATE.matchEnded) return;
+            const tm = window.teammate;
+            if (!tm || !tm.active) return;
+
+            if (tm.isDown) {
+                if (PVP_PRACTICE_BOT.respawnTimer <= 0) {
+                    PVP_PRACTICE_BOT.respawnTimer = 150; // 2.5s
+                } else {
+                    PVP_PRACTICE_BOT.respawnTimer--;
+                    if (PVP_PRACTICE_BOT.respawnTimer <= 0) {
+                        const sp = getSafePvPRandomSpawnPoint();
+                        tm.x = sp.x;
+                        tm.y = sp.y;
+                        tm.targetX = sp.x;
+                        tm.targetY = sp.y;
+                        tm.hp = 100;
+                        tm.maxHp = 100;
+                        tm.isDown = false;
+                        tm.invulnTimer = 110;
+                        addFloatingText(tm.x, tm.y - 25, "BOT HỒI SINH!", "#f43f5e");
+                    }
+                }
+                return;
+            }
+
+            if (PVP_PRACTICE_BOT.heardTimer > 0) PVP_PRACTICE_BOT.heardTimer--;
+            if (PVP_PRACTICE_BOT.dashCooldown > 0) PVP_PRACTICE_BOT.dashCooldown--;
+            if (PVP_PRACTICE_BOT.shootCooldown > 0) PVP_PRACTICE_BOT.shootCooldown--;
+
+            // Lắng nghe Sonar Ping mới nhất của người chơi
+            if (PVP_GUNGAME_STATE.sonarPings && PVP_GUNGAME_STATE.sonarPings.length > 0) {
+                const lastPing = PVP_GUNGAME_STATE.sonarPings[PVP_GUNGAME_STATE.sonarPings.length - 1];
+                if (lastPing && lastPing.timer > 120) {
+                    PVP_PRACTICE_BOT.lastHeardX = lastPing.x;
+                    PVP_PRACTICE_BOT.lastHeardY = lastPing.y;
+                    PVP_PRACTICE_BOT.heardTimer = 210;
+                }
+            }
+
+            const pDist = Math.hypot(player.x - tm.x, player.y - tm.y);
+            const canSeePlayer = !player.isDown && pDist < 620 && hasLineOfSight(tm.x, tm.y, player.x, player.y);
+
+            if (PVP_PRACTICE_BOT.dashTimer > 0) {
+                PVP_PRACTICE_BOT.dashTimer--;
+                tm.x += PVP_PRACTICE_BOT.dashVx;
+                tm.y += PVP_PRACTICE_BOT.dashVy;
+                resolveWallSliding(tm);
+            } else if (canSeePlayer) {
+                const aimAng = Math.atan2(player.y - tm.y, player.x - tm.x);
+                tm.angle = aimAng;
+                tm.targetAngle = aimAng;
+                PVP_PRACTICE_BOT.strafeTimer--;
+                if (PVP_PRACTICE_BOT.strafeTimer <= 0) {
+                    PVP_PRACTICE_BOT.strafeDir = Math.random() < 0.5 ? -1 : 1;
+                    PVP_PRACTICE_BOT.strafeTimer = 35 + Math.floor(Math.random() * 40);
+                }
+                // Lướt né Q/E chiến thuật khi đang đấu súng
+                if (PVP_PRACTICE_BOT.dashCooldown <= 0 && pDist < 420 && Math.random() < 0.04) {
+                    const perp = aimAng + PVP_PRACTICE_BOT.strafeDir * (Math.PI / 2);
+                    PVP_PRACTICE_BOT.dashVx = Math.cos(perp) * 13.5;
+                    PVP_PRACTICE_BOT.dashVy = Math.sin(perp) * 13.5;
+                    PVP_PRACTICE_BOT.dashTimer = 10;
+                    PVP_PRACTICE_BOT.dashCooldown = 110;
+                } else {
+                    const desiredDist = (PVP_GUNGAME_STATE.opponentGunLevel === 1 || PVP_GUNGAME_STATE.opponentGunLevel === 3) ? 170 : 320;
+                    const approach = (pDist > desiredDist + 40) ? 0.65 : ((pDist < desiredDist - 40) ? -0.55 : 0);
+                    const strafeAng = aimAng + PVP_PRACTICE_BOT.strafeDir * (Math.PI / 2);
+                    tm.x += (Math.cos(aimAng) * approach + Math.cos(strafeAng) * 0.8) * 3.5;
+                    tm.y += (Math.sin(aimAng) * approach + Math.sin(strafeAng) * 0.8) * 3.5;
+                    resolveWallSliding(tm);
+                }
+
+                // Khai hỏa theo đúng cấp vũ khí Gun Game của Bot
+                tm.isShooting = true;
+                if (PVP_PRACTICE_BOT.shootCooldown <= 0) {
+                    const botLv = Math.max(0, Math.min(6, PVP_GUNGAME_STATE.opponentGunLevel || 0));
+                    const bw = WEAPON_DATA[botLv] || WEAPON_DATA[0];
+                    tm.currentWeapon = botLv;
+                    tm.muzzleFlash = 4;
+                    const botFireFrames = Math.max(12, Math.round((bw.fireRate || 150) / 14));
+                    PVP_PRACTICE_BOT.shootCooldown = botFireFrames;
+                    const dmgVal = (PVP_WEAPON_DAMAGE[botLv] || 14) * 0.72; // Cân bằng cho Bot tập luyện
+                    const pellets = Math.min(4, bw.pellets || 1);
+                    for (let k = 0; k < pellets; k++) {
+                        const bAng = aimAng + (Math.random() - 0.5) * ((bw.spread || 0.08) + 0.09);
+                        spawnBullet(
+                            tm.x + Math.cos(bAng) * 24,
+                            tm.y + Math.sin(bAng) * 24,
+                            bAng,
+                            {
+                                speed: Math.min(20, bw.speed || 18),
+                                damage: dmgVal,
+                                color: bw.color || "#f43f5e",
+                                size: bw.size || 3.5,
+                                type: bw.type === "laser" ? "plasma" : (bw.type || "bullet"),
+                                knockback: 1.5,
+                                life: 80
+                            },
+                            true, // isHostile = true -> tự trừ máu player chuẩn!
+                            false
+                        );
+                    }
+                    if (typeof sfx !== "undefined" && sfx && sfx.playShoot) {
+                        sfx.playShoot(bw.type || "bullet", botLv, tm.x, tm.y);
+                    }
+                    addSonarPing(tm.x, tm.y);
+                }
+            } else {
+                tm.isShooting = false;
+                if (PVP_PRACTICE_BOT.heardTimer > 0) {
+                    PVP_PRACTICE_BOT.targetX = PVP_PRACTICE_BOT.lastHeardX;
+                    PVP_PRACTICE_BOT.targetY = PVP_PRACTICE_BOT.lastHeardY;
+                } else if (Math.hypot(PVP_PRACTICE_BOT.targetX - tm.x, PVP_PRACTICE_BOT.targetY - tm.y) < 110) {
+                    const nextPt = getSafePvPRandomSpawnPoint();
+                    PVP_PRACTICE_BOT.targetX = nextPt.x;
+                    PVP_PRACTICE_BOT.targetY = nextPt.y;
+                }
+                steerBotToward(tm, PVP_PRACTICE_BOT.targetX, PVP_PRACTICE_BOT.targetY, 3.6);
+                tm.angle = Math.atan2(tm.vy || 0.01, tm.vx || 0.01);
+                tm.targetAngle = tm.angle;
+            }
+            tm.targetX = tm.x;
+            tm.targetY = tm.y;
+            tm.walkCycle = (tm.walkCycle || 0) + 0.22;
+        }
+        window.updateSoloPvPPracticeBot = updateSoloPvPPracticeBot;
 
         // 1. DỰNG KIẾN TRÚC MAP 1: TRẠM BLINDSPOT SECTOR-01
         function buildTacticalBombMapArchitecture() {
@@ -8297,7 +8603,7 @@
         }
         window.startBombDefusalPracticeMatch = startBombDefusalPracticeMatch;
 
-        // 3. KHỞI CHẠY SOLO 1VS 1 PRACTICE (VỚI BOT)
+        // 3. KHỞI CHẠY SOLO 1VS 1 PRACTICE (VỚI AI BOT THÔNG MINH)
         function startSoloPvPPracticeMatch() {
             window.gameMode = "pvp_gungame";
             const mainModal = byId("mainSettingsModal");
@@ -8316,12 +8622,33 @@
             player.maxHp = 100;
             player.hp = 100;
             player.mana = 100;
+
+            // Kích hoạt AI Bot tập luyện thông minh (tận dụng pipeline render & va chạm của teammate)
+            const botSp = getSafePvPRandomSpawnPoint();
+            PVP_PRACTICE_BOT.active = true;
+            PVP_PRACTICE_BOT.respawnTimer = 0;
+            PVP_PRACTICE_BOT.shootCooldown = 45;
+            PVP_PRACTICE_BOT.targetX = player.x;
+            PVP_PRACTICE_BOT.targetY = player.y;
+            window.teammate.active = true;
+            window.teammate.name = "[BOT] SHADOW HUNTER";
+            window.teammate.x = botSp.x;
+            window.teammate.y = botSp.y;
+            window.teammate.targetX = botSp.x;
+            window.teammate.targetY = botSp.y;
+            window.teammate.radius = 16;
+            window.teammate.hp = 100;
+            window.teammate.maxHp = 100;
+            window.teammate.isDown = false;
+            window.teammate.currentWeapon = 0;
+            window.teammate.invulnTimer = 90;
+
             updatePvPTopHUD();
-            showToast("SOLO 1VS 1 // TẬP LUYỆN", "Lướt Q/E né đạn, dùng đèn pin dò tìm đối thủ trong màn đêm!");
+            showToast("SOLO 1V1 // ĐẤU VỚI BOT SHADOW HUNTER", "Dùng đèn pin dò tìm Bot trong màn đêm 94%, lướt Q/E né đạn và lên cấp 7 vũ khí!");
         }
         window.startSoloPvPPracticeMatch = startSoloPvPPracticeMatch;
 
-        // 4. KHỞI TẠO VÁN ĐẤU TRONG BOMB DEFUSAL
+        // 4. KHỞI TẠO VÁN ĐẤU TRONG BOMB DEFUSAL (HỖ TRỢ CẢ BOT & ONLINE 1V1/2V2)
         function initBombDefusalMatch() {
             TACTICAL_BOMB_STATE.active = true;
             TACTICAL_BOMB_STATE.roundState = "live";
@@ -8334,36 +8661,54 @@
             TACTICAL_BOMB_STATE.isDefusing = false;
             TACTICAL_BOMB_STATE.matchEnded = false;
 
+            // Tự động phân vai Online (Host = Attacker, Client = Defender; đổi phe sau 2 hiệp)
+            const swapSides = ((TACTICAL_BOMB_STATE.roundNumber || 1) > 2);
+            if (isCoopActive()) {
+                TACTICAL_BOMB_STATE.playerRole = isCoopHost()
+                    ? (swapSides ? "defender" : "attacker")
+                    : (swapSides ? "attacker" : "defender");
+            } else {
+                TACTICAL_BOMB_STATE.playerRole = swapSides ? "defender" : "attacker";
+            }
+
             // Xóa sạch quái vật PvE
             enemiesById.clear();
             enemies.forEach(e => { e.active = false; e.id = 0; });
             bullets.forEach(b => { b.active = false; });
 
-            // Điểm xuất phát người chơi (Phe Tấn Công: Căn cứ Nam)
-            player.x = 900;
-            player.y = 2800;
+            const isAttacker = (TACTICAL_BOMB_STATE.playerRole === "attacker");
+            player.x = isAttacker ? 900 : 4100;
+            player.y = isAttacker ? 2800 : 750;
             player.hp = 100;
             player.maxHp = 100;
-            player.armor = 0;
-            player.maxArmor = 0;
+            player.armor = 50;
+            player.maxArmor = 50;
+            player.isDown = false;
 
             // Cấp sẵn vũ khí chiến thuật
             WEAPON_DATA.forEach((w, idx) => {
-                w.unlocked = (idx <= 4);
+                w.unlocked = (idx <= 5);
                 w.ammo = (idx === 0) ? Infinity : 250;
             });
             player.currentWeapon = 1; // Shotgun
 
-            // Khởi tạo Bot Tactical Viper (Phe Phòng Thủ: Trạm gác Bắc)
-            TACTICAL_BOMB_STATE.bot.active = true;
-            TACTICAL_BOMB_STATE.bot.x = 4100;
-            TACTICAL_BOMB_STATE.bot.y = 750;
-            TACTICAL_BOMB_STATE.bot.hp = 100;
-            TACTICAL_BOMB_STATE.bot.maxHp = 100;
-            TACTICAL_BOMB_STATE.bot.isDown = false;
-            TACTICAL_BOMB_STATE.bot.shootCooldown = 0;
-            TACTICAL_BOMB_STATE.bot.targetX = 1100;
-            TACTICAL_BOMB_STATE.bot.targetY = 750;
+            // Khởi tạo Bot chỉ khi chơi Offline Practice (Online sẽ đấu người thật!)
+            const bot = TACTICAL_BOMB_STATE.bot;
+            bot.active = !isCoopActive();
+            bot.role = isAttacker ? "defender" : "attacker";
+            bot.radius = 16;
+            bot.x = isAttacker ? 4100 : 900;
+            bot.y = isAttacker ? 750 : 2800;
+            bot.lastX = bot.x;
+            bot.lastY = bot.y;
+            bot.hp = 100;
+            bot.maxHp = 100;
+            bot.isDown = false;
+            bot.shootCooldown = 25;
+            bot.defuseProgress = 0;
+            bot.stuckFrames = 0;
+            bot.targetX = 1100;
+            bot.targetY = 750;
 
             camera.x = Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
             camera.y = Math.max(0, Math.min(WORLD_H - VIEW_H, player.y - VIEW_H / 2));
@@ -8420,15 +8765,15 @@
         }
         window.updateTacticalBombLogic = updateTacticalBombLogic;
 
-        // 6. XỬ LÝ THAO TÁC CÀI / GỠ BOM CỦA NGƯỜI CHƠI
+        // 6. XỬ LÝ THAO TÁC CÀI / GỠ BOM CỦA NGƯỜI CHƠI (CHUẨN PHÂN VAI ATTACKER / DEFENDER + ĐỒNG BỘ ONLINE)
         function handlePlayerBombInteraction() {
             if (player.isDown || isPaused || isGameOver) return;
             const distA = Math.hypot(player.x - TACTICAL_BOMB_STATE.siteA.x, player.y - TACTICAL_BOMB_STATE.siteA.y);
             const distB = Math.hypot(player.x - TACTICAL_BOMB_STATE.siteB.x, player.y - TACTICAL_BOMB_STATE.siteB.y);
             const inSite = (distA <= TACTICAL_BOMB_STATE.siteA.r || distB <= TACTICAL_BOMB_STATE.siteB.r);
 
-            // CÀI BOM (Phe Tấn Công)
-            if (TACTICAL_BOMB_STATE.roundState === "live" && inSite) {
+            // CÀI BOM (CHỈ DÀNH CHO PHE TẤN CÔNG)
+            if (TACTICAL_BOMB_STATE.playerRole === "attacker" && TACTICAL_BOMB_STATE.roundState === "live" && inSite) {
                 if (keys["KeyE"]) {
                     TACTICAL_BOMB_STATE.isPlanting = true;
                     TACTICAL_BOMB_STATE.plantProgress = Math.min(100, TACTICAL_BOMB_STATE.plantProgress + (100 / 210)); // 3.5s
@@ -8439,8 +8784,16 @@
                         TACTICAL_BOMB_STATE.plantedSite = (distA < distB) ? "A" : "B";
                         TACTICAL_BOMB_STATE.bombTimer = 40.0;
                         TACTICAL_BOMB_STATE.isPlanting = false;
-                        showToast("⚠️ CẢNH BÁO: BOM ĐÃ KÍCH HOẠT!", "Bom đã cài tại KHU " + TACTICAL_BOMB_STATE.plantedSite + "! Đếm ngược 40 giây!");
+                        showToast("CẢNH BÁO: BOM ĐÃ KÍCH HOẠT!", "Bom đã cài tại KHU " + TACTICAL_BOMB_STATE.plantedSite + "! Đếm ngược 40 giây!");
                         if (typeof sfx !== "undefined" && sfx && sfx.playBombAlarm) sfx.playBombAlarm();
+                        if (isCoopActive() && window.XENO_COOP) {
+                            window.XENO_COOP.sendPacket({
+                                t: "BOMB_PLANTED",
+                                x: Math.round(player.x),
+                                y: Math.round(player.y),
+                                site: TACTICAL_BOMB_STATE.plantedSite
+                            });
+                        }
                     }
                 } else {
                     TACTICAL_BOMB_STATE.isPlanting = false;
@@ -8450,82 +8803,97 @@
                 TACTICAL_BOMB_STATE.isPlanting = false;
             }
 
-            // GỠ BOM (Nếu bom đã cài và người chơi đến gần < 75px)
-            if (TACTICAL_BOMB_STATE.roundState === "planted") {
+            // GỠ BOM (CHỈ DÀNH CHO PHE PHÒNG THỦ KHI BOM ĐÃ CÀI VÀ ĐỨNG TRONG 75px)
+            if (TACTICAL_BOMB_STATE.playerRole === "defender" && TACTICAL_BOMB_STATE.roundState === "planted") {
                 const distBomb = Math.hypot(player.x - TACTICAL_BOMB_STATE.bombX, player.y - TACTICAL_BOMB_STATE.bombY);
                 if (distBomb <= 75 && keys["KeyE"]) {
                     TACTICAL_BOMB_STATE.isDefusing = true;
                     TACTICAL_BOMB_STATE.defuseProgress = Math.min(100, TACTICAL_BOMB_STATE.defuseProgress + (100 / 300)); // 5.0s
                     if (TACTICAL_BOMB_STATE.defuseProgress >= 100) {
+                        if (isCoopActive() && window.XENO_COOP) {
+                            window.XENO_COOP.sendPacket({ t: "BOMB_DEFUSED" });
+                        }
                         triggerTacticalBombRoundEnd("defenders", "BOM ĐÃ BỊ GỠ THÀNH CÔNG! PHE PHÒNG THỦ CHIẾN THẮNG!");
                     }
                 } else {
                     TACTICAL_BOMB_STATE.isDefusing = false;
                     TACTICAL_BOMB_STATE.defuseProgress = Math.max(0, TACTICAL_BOMB_STATE.defuseProgress - 1.5);
                 }
+            } else {
+                TACTICAL_BOMB_STATE.isDefusing = false;
             }
         }
 
-        // 7. CẬP NHẬT TACTICAL BOT AI
+        // 7. CẬP NHẬT TACTICAL BOT AI (DÙNG POOL spawnBullet AN TOÀN + ĐIỀU HƯỚNG NÉ TƯỜNG WHISKERS)
         function updateTacticalBombBot() {
             const bot = TACTICAL_BOMB_STATE.bot;
             if (!bot.active || bot.isDown) return;
+            if (!bot.radius) bot.radius = 16;
 
-            // Xác định mục tiêu di chuyển của Bot
-            if (TACTICAL_BOMB_STATE.roundState === "planted") {
-                // Nếu bom đã cài, Bot chạy thẳng về vị trí bom để gỡ
-                bot.targetX = TACTICAL_BOMB_STATE.bombX;
-                bot.targetY = TACTICAL_BOMB_STATE.bombY;
-                const dToBomb = Math.hypot(bot.x - bot.targetX, bot.y - bot.targetY);
-                if (dToBomb <= 55) {
-                    bot.defuseProgress = (bot.defuseProgress || 0) + (100 / 300);
-                    if (bot.defuseProgress >= 100) {
-                        triggerTacticalBombRoundEnd("defenders", "[BOT] VIPER ĐÃ GỠ BOM THÀNH CÔNG! PHE PHÒNG THỦ THẮNG!");
-                        return;
+            // Xác định mục tiêu chiến thuật của Bot theo vai trò
+            if (bot.role === "defender") {
+                if (TACTICAL_BOMB_STATE.roundState === "planted") {
+                    bot.targetX = TACTICAL_BOMB_STATE.bombX;
+                    bot.targetY = TACTICAL_BOMB_STATE.bombY;
+                    const dToBomb = Math.hypot(bot.x - bot.targetX, bot.y - bot.targetY);
+                    if (dToBomb <= 60) {
+                        bot.defuseProgress = (bot.defuseProgress || 0) + (100 / 300);
+                        if (bot.defuseProgress >= 100) {
+                            triggerTacticalBombRoundEnd("defenders", "[BOT] VIPER ĐÃ GỠ BOM THÀNH CÔNG! PHE PHÒNG THỦ THẮNG!");
+                            return;
+                        }
+                    }
+                } else {
+                    const dTarget = Math.hypot(bot.x - bot.targetX, bot.y - bot.targetY);
+                    if (dTarget < 130) {
+                        bot.targetX = (bot.targetX === 1100) ? 4100 : 1100;
+                        bot.targetY = (bot.targetY === 750) ? 2750 : 750;
                     }
                 }
             } else {
-                // Tuần tra giữa Site A và Site B
-                const dTarget = Math.hypot(bot.x - bot.targetX, bot.y - bot.targetY);
-                if (dTarget < 120) {
-                    bot.targetX = (bot.targetX === 1100) ? 4100 : 1100;
-                    bot.targetY = (bot.targetY === 750) ? 2750 : 750;
+                // Bot làm Phe Tấn Công: Tiến vào Site A hoặc B đặt bom
+                if (TACTICAL_BOMB_STATE.roundState === "live") {
+                    const dToTarget = Math.hypot(bot.x - bot.targetX, bot.y - bot.targetY);
+                    if (dToTarget <= 95) {
+                        TACTICAL_BOMB_STATE.roundState = "planted";
+                        TACTICAL_BOMB_STATE.bombX = bot.x;
+                        TACTICAL_BOMB_STATE.bombY = bot.y;
+                        TACTICAL_BOMB_STATE.plantedSite = (bot.targetX < 2600) ? "A" : "B";
+                        TACTICAL_BOMB_STATE.bombTimer = 40.0;
+                        showToast("BOT ĐÃ ĐẶT BOM!", "[BOT] VIPER đã kích hoạt bom C4 tại KHU " + TACTICAL_BOMB_STATE.plantedSite + "! Mau tới gỡ [E]!");
+                    }
                 }
             }
 
-            // Di chuyển Bot
-            const bdx = bot.targetX - bot.x;
-            const bdy = bot.targetY - bot.y;
-            const bDist = Math.hypot(bdx, bdy) || 0.001;
-            bot.angle = Math.atan2(bdy, bdx);
-            bot.x += (bdx / bDist) * 2.6;
-            bot.y += (bdy / bDist) * 2.6;
-            resolveWallSliding(bot);
+            // Điều hướng thông minh tránh tường & đi xuyên cửa trượt
+            steerBotToward(bot, bot.targetX, bot.targetY, 2.9);
+            bot.angle = Math.atan2(bot.vy || 0.01, bot.vx || 0.01);
 
-            // Kiểm tra tầm nhìn tới người chơi
+            // Kiểm tra tầm nhìn tới người chơi & giao chiến bằng spawnBullet (ZERO POOL LEAK!)
             const pDist = Math.hypot(player.x - bot.x, player.y - bot.y);
             if (!player.isDown && pDist < 850 && hasLineOfSight(bot.x, bot.y, player.x, player.y)) {
                 bot.angle = Math.atan2(player.y - bot.y, player.x - bot.x);
                 bot.shootCooldown = (bot.shootCooldown || 0) - 1;
                 if (bot.shootCooldown <= 0) {
-                    bot.shootCooldown = 28; // Tốc độ bắn của Bot
-                    // Bot xả đạn
-                    const spd = 12.0;
-                    const bAng = bot.angle + (Math.random() - 0.5) * 0.12;
-                    bullets.push({
-                        active: true,
-                        x: bot.x + Math.cos(bAng) * 20,
-                        y: bot.y + Math.sin(bAng) * 20,
-                        vx: Math.cos(bAng) * spd,
-                        vy: Math.sin(bAng) * spd,
-                        damage: 18.0,
-                        life: 75,
-                        size: 3.5,
-                        color: "#f43f5e",
-                        isHostile: true,
-                        isTeammate: false
-                    });
-                    if (typeof sfx !== "undefined" && sfx && sfx.playShoot) sfx.playShoot("pistol");
+                    bot.shootCooldown = 26;
+                    const bAng = bot.angle + (Math.random() - 0.5) * 0.10;
+                    spawnBullet(
+                        bot.x + Math.cos(bAng) * 22,
+                        bot.y + Math.sin(bAng) * 22,
+                        bAng,
+                        {
+                            speed: 14.5,
+                            damage: 16.0,
+                            life: 80,
+                            size: 3.6,
+                            color: "#f43f5e",
+                            type: "bullet",
+                            knockback: 2.0
+                        },
+                        true,
+                        false
+                    );
+                    if (typeof sfx !== "undefined" && sfx && sfx.playShoot) sfx.playShoot("bullet", 0, bot.x, bot.y);
                 }
             }
         }
@@ -8744,7 +9112,7 @@
         }
         window.drawTacticalBot = drawTacticalBot;
 
-        // 13. KẾT THÚC VÒNG ĐẤU BOMB DEFUSAL
+        // 13. KẾT THÚC VÒNG ĐẤU BOMB DEFUSAL (HỖ TRỢ BEST-OF-5 & ĐỔI PHE)
         function triggerTacticalBombRoundEnd(winner, message) {
             if (TACTICAL_BOMB_STATE.matchEnded) return;
             TACTICAL_BOMB_STATE.matchEnded = true;
@@ -8753,25 +9121,43 @@
             if (winner === "attackers") TACTICAL_BOMB_STATE.scoreAttackers++;
             else TACTICAL_BOMB_STATE.scoreDefenders++;
 
-            showToast("KẾT THÚC VÒNG ĐẤU", message);
+            const localWonRound = (winner === "attackers" && TACTICAL_BOMB_STATE.playerRole === "attacker") ||
+                                  (winner === "defenders" && TACTICAL_BOMB_STATE.playerRole === "defender");
+
+            showToast("KẾT THÚC HIỆP " + (TACTICAL_BOMB_STATE.roundNumber || 1), message);
             if (typeof sfx !== "undefined" && sfx) {
-                if (winner === "attackers") sfx.playMapVictory();
+                if (localWonRound) sfx.playMapVictory();
                 else sfx.playGameOver();
             }
 
+            const maxW = TACTICAL_BOMB_STATE.maxWins || 3;
+            const matchOver = (TACTICAL_BOMB_STATE.scoreAttackers >= maxW || TACTICAL_BOMB_STATE.scoreDefenders >= maxW);
+
             setTimeout(() => {
-                // Tự động khởi động vòng đấu tiếp theo sau 4.5s
-                if (window.gameMode === "bomb_defusal") {
-                    initBombDefusalMatch();
-                    showToast("VÒNG ĐẤU MỚI", "Tỉ số hiện tại: Tấn Công " + TACTICAL_BOMB_STATE.scoreAttackers + " - " + TACTICAL_BOMB_STATE.scoreDefenders + " Phòng Thủ");
+                if (window.gameMode !== "bomb_defusal") return;
+                if (matchOver) {
+                    const finalWin = (TACTICAL_BOMB_STATE.scoreAttackers >= maxW && TACTICAL_BOMB_STATE.playerRole === "attacker") ||
+                                     (TACTICAL_BOMB_STATE.scoreDefenders >= maxW && TACTICAL_BOMB_STATE.playerRole === "defender");
+                    TACTICAL_BOMB_STATE.scoreAttackers = 0;
+                    TACTICAL_BOMB_STATE.scoreDefenders = 0;
+                    TACTICAL_BOMB_STATE.roundNumber = 1;
+                    if (typeof triggerPvPMatchEnd === "function") {
+                        triggerPvPMatchEnd(finalWin);
+                    }
+                    return;
                 }
-            }, 4500);
+                TACTICAL_BOMB_STATE.roundNumber = (TACTICAL_BOMB_STATE.roundNumber || 1) + 1;
+                initBombDefusalMatch();
+                const sideText = (TACTICAL_BOMB_STATE.playerRole === "attacker") ? "PHE TẤN CÔNG (ĐẶT BOM)" : "PHE PHÒNG THỦ (GỠ BOM)";
+                showToast("HIỆP " + TACTICAL_BOMB_STATE.roundNumber + " • " + sideText, "Tỉ số: Tấn Công " + TACTICAL_BOMB_STATE.scoreAttackers + " - " + TACTICAL_BOMB_STATE.scoreDefenders + " Phòng Thủ");
+            }, 3800);
         }
         window.triggerTacticalBombRoundEnd = triggerTacticalBombRoundEnd;
 
 
         function setCoopGameMode(mode) {
-            window.coopSelectedGameMode = (mode === "pvp_gungame") ? "pvp_gungame" : "campaign";
+            const validModes = ["campaign", "pvp_gungame", "bomb_defusal", "endless"];
+            window.coopSelectedGameMode = validModes.includes(mode) ? mode : "campaign";
             updateCoopLobbyGameModeUI();
             if (typeof sfx !== "undefined" && sfx && sfx.playClick) sfx.playClick();
             if (typeof XENO_COOP !== "undefined" && XENO_COOP.isHost && XENO_COOP.connected) {
@@ -8786,17 +9172,21 @@
         function updateCoopLobbyGameModeUI() {
             const currentSelectedMode = window.coopSelectedGameMode || "campaign";
             const isPvP = (currentSelectedMode === "pvp_gungame");
+            const isBomb = (currentSelectedMode === "bomb_defusal");
+            const isEndless = (currentSelectedMode === "endless");
+            const isCampaign = (!isPvP && !isBomb && !isEndless);
             const coopBtn = byId("coopModeCoopBtn");
             const pvpBtn = byId("coopModePvpBtn");
+            const bombBtn = byId("coopModeBombBtn");
             const modeLabel = byId("coopHostModeLabel");
             const startBtn = byId("coopHostStartBtn");
 
             if (modeLabel) {
-                modeLabel.textContent = isPvP ? "SOLO 1V1 GUN GAME" : "CO-OP BẮN QUÁI";
-                modeLabel.className = isPvP ? "text-rose-400 font-black uppercase" : "text-cyan-400 font-bold uppercase";
+                modeLabel.textContent = isPvP ? "SOLO 1V1 GUN GAME" : (isBomb ? "ĐẤU TRƯỜNG BOM ONLINE" : (isEndless ? "SINH TỒN VÔ TẬN" : "CO-OP BẮN QUÁI"));
+                modeLabel.className = isPvP ? "text-rose-400 font-black uppercase" : (isBomb ? "text-amber-400 font-black uppercase" : "text-cyan-400 font-bold uppercase");
             }
             if (coopBtn) {
-                coopBtn.className = !isPvP
+                coopBtn.className = isCampaign
                     ? "py-1.5 px-2 text-xs font-black uppercase transition bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.3)]"
                     : "py-1.5 px-2 text-xs font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer";
             }
@@ -8805,9 +9195,14 @@
                     ? "py-1.5 px-2 text-xs font-black uppercase transition bg-rose-500/25 text-rose-300 border border-rose-400/80 cursor-pointer shadow-[0_0_15px_rgba(244,63,94,0.4)]"
                     : "py-1.5 px-2 text-xs font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer";
             }
+            if (bombBtn) {
+                bombBtn.className = isBomb
+                    ? "py-1.5 px-2 text-xs font-black uppercase transition bg-amber-500/25 text-amber-300 border border-amber-400/80 cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.4)]"
+                    : "py-1.5 px-2 text-xs font-black uppercase transition bg-slate-900 text-slate-400 border border-slate-700 hover:text-white cursor-pointer";
+            }
             if (startBtn && typeof XENO_COOP !== "undefined" && XENO_COOP.isHost) {
                 if (XENO_COOP.peerReady) {
-                    startBtn.textContent = isPvP ? "BẮT ĐẦU ĐẤU TRƯỜNG 1V1 GUN GAME" : "BẮT ĐẦU CHIẾN DỊCH CO-OP";
+                    startBtn.textContent = isPvP ? "BẮT ĐẦU ĐẤU TRƯỜNG 1V1 GUN GAME" : (isBomb ? "BẮT ĐẦU ĐẤU TRƯỜNG BOM ONLINE" : "BẮT ĐẦU CHIẾN DỊCH CO-OP");
                 }
             }
         }
@@ -11251,6 +11646,29 @@
                     return;
                 }
 
+                if (data.t === "TACTICAL_PING") {
+                    if (window.XENO_V3 && typeof window.XENO_V3.receiveRemotePing === "function") {
+                        window.XENO_V3.receiveRemotePing(data.x, data.y, data.label || "ĐỒNG ĐỘI PING!", data.color || "#38bdf8");
+                    }
+                    return;
+                }
+
+                if (data.t === "BOMB_PLANTED" && window.gameMode === "bomb_defusal" && typeof TACTICAL_BOMB_STATE !== "undefined") {
+                    TACTICAL_BOMB_STATE.roundState = "planted";
+                    TACTICAL_BOMB_STATE.bombX = data.x;
+                    TACTICAL_BOMB_STATE.bombY = data.y;
+                    TACTICAL_BOMB_STATE.plantedSite = data.site || "A";
+                    TACTICAL_BOMB_STATE.bombTimer = 40.0;
+                    if (typeof sfx !== "undefined" && sfx && sfx.playBombAlarm) sfx.playBombAlarm();
+                    showToast("CẢNH BÁO: BOM C4 ĐÃ CÀI!", `Bom kích hoạt tại KHU ${TACTICAL_BOMB_STATE.plantedSite}! Mau đến gỡ [E]!`);
+                    return;
+                }
+
+                if (data.t === "BOMB_DEFUSED" && window.gameMode === "bomb_defusal" && typeof triggerTacticalBombRoundEnd === "function") {
+                    triggerTacticalBombRoundEnd("defenders", "BOM ĐÃ BỊ GỠ THÀNH CÔNG! PHE PHÒNG THỦ CHIẾN THẮNG!");
+                    return;
+                }
+
                 if (data.t === "TURRET_DEPLOYING") {
                     window.teammatePendingTurretDeploy = {
                         active: true,
@@ -13196,6 +13614,8 @@
         const ENEMY_GRID_TOTAL = ENEMY_GRID_COLS * ENEMY_GRID_ROWS;   // 1,120
         const enemyGridHead = new Int16Array(ENEMY_GRID_TOTAL);
         const enemyGridNext = new Int16Array(MAX_ENEMIES);
+        const _laserCellStamp = new Uint16Array(ENEMY_GRID_TOTAL);
+        let _laserStampTick = 1;
 
         function buildEnemySpatialGrid() {
             enemyGridHead.fill(-1);
@@ -13208,6 +13628,16 @@
                 enemyGridNext[i] = enemyGridHead[cellIdx];
                 enemyGridHead[cellIdx] = i;
             }
+        }
+
+        function insertEnemyIntoSpatialGrid(i) {
+            const e = enemies[i];
+            if (!e || !e.active) return;
+            const col = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, (e.x / ENEMY_GRID_CELL) | 0));
+            const row = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, (e.y / ENEMY_GRID_CELL) | 0));
+            const cellIdx = row * ENEMY_GRID_COLS + col;
+            enemyGridNext[i] = enemyGridHead[cellIdx];
+            enemyGridHead[cellIdx] = i;
         }
 
         // Detailed Interactive Map Props & Spacecraft Interior Facilities
@@ -13514,7 +13944,7 @@
                 }
             }
 
-            playSample(key, vol = 1.0, pitchVariation = 0.0) {
+            playSample(key, vol = 1.0, pitchVariation = 0.0, worldX = null, worldY = null) {
                 if (this.muted) return false;
                 this.init();
                 const buf = this.buffers[key];
@@ -13525,14 +13955,34 @@
                     if (pitchVariation > 0) {
                         source.playbackRate.value = Math.max(0.65, Math.min(1.4, 1.0 + (Math.random() * 2 - 1) * pitchVariation));
                     }
+                    let finalVol = vol;
+                    let panVal = 0;
+                    if (typeof worldX === "number" && typeof worldY === "number" && typeof player !== "undefined") {
+                        const dx = worldX - player.x;
+                        const dy = worldY - player.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist > 1350) return false; // Quá xa -> bỏ qua tiết kiệm AudioNode
+                        finalVol *= Math.max(0.08, 1 - dist / 1350);
+                        panVal = Math.max(-0.92, Math.min(0.92, dx / (VIEW_W * 0.55)));
+                    }
                     const gain = this.ctx.createGain();
-                    gain.gain.value = this.getSfxGain(vol);
-                    source.connect(gain);
-                    gain.connect(this.ctx.destination);
+                    gain.gain.value = this.getSfxGain(finalVol);
+                    let panner = null;
+                    if (panVal !== 0 && typeof this.ctx.createStereoPanner === "function") {
+                        panner = this.ctx.createStereoPanner();
+                        panner.pan.value = panVal;
+                        source.connect(gain);
+                        gain.connect(panner);
+                        panner.connect(this.ctx.destination);
+                    } else {
+                        source.connect(gain);
+                        gain.connect(this.ctx.destination);
+                    }
                     source.onended = () => {
                         try {
                             source.disconnect();
                             gain.disconnect();
+                            if (panner) panner.disconnect();
                         } catch (e) {}
                     };
                     source.start(0);
@@ -13542,32 +13992,119 @@
                 }
             }
 
-            playShoot(type, weaponId = 0) {
+            playHitMarker(kind = "normal") {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const nowPerf = performance.now();
+                if (kind === "normal" && nowPerf - (this._lastHitTick || 0) < 42) return;
+                this._lastHitTick = nowPerf;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = kind === "kill" ? "triangle" : (kind === "crit" ? "sine" : "square");
+                    const freq = kind === "kill" ? 1320 : (kind === "crit" ? 1680 : 940);
+                    const dur = kind === "kill" ? 0.085 : 0.038;
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(kind === "kill" ? 660 : freq * 0.65, now + dur);
+                    gain.gain.setValueAtTime(this.getSfxGain(kind === "kill" ? 0.14 : 0.065), now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch (e) {} };
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (e) {}
+            }
+
+            playTacticalPing(worldX = null, worldY = null) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1320, now + 0.07);
+                    gain.gain.setValueAtTime(this.getAlertGain(0.16), now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    let panner = null;
+                    if (typeof worldX === "number" && typeof player !== "undefined" && typeof this.ctx.createStereoPanner === "function") {
+                        panner = this.ctx.createStereoPanner();
+                        panner.pan.value = Math.max(-0.9, Math.min(0.9, (worldX - player.x) / (VIEW_W * 0.55)));
+                        osc.connect(gain); gain.connect(panner); panner.connect(this.ctx.destination);
+                    } else {
+                        osc.connect(gain); gain.connect(this.ctx.destination);
+                    }
+                    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); if (panner) panner.disconnect(); } catch (e) {} };
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) {}
+            }
+
+            playElementalBoom() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+                    gain.gain.setValueAtTime(this.getSfxGain(0.24), now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch (e) {} };
+                    osc.start(now);
+                    osc.stop(now + 0.30);
+                } catch (e) {}
+            }
+
+            updateAdaptiveBgmTension(hpRatio = 1, bossAlive = false) {
+                if (this.muted || !this.bgmIngame || this.currentBgm !== "ingame") return;
+                try {
+                    const base = Math.max(0.05, Math.min(1, this.masterVol * this.bgmVol));
+                    const targetVol = bossAlive ? Math.min(1, base * 1.15) : (hpRatio < 0.28 ? base * 0.72 : base);
+                    this.bgmIngame.volume += (targetVol - this.bgmIngame.volume) * 0.08;
+                    const targetRate = bossAlive ? 1.06 : (hpRatio < 0.25 ? 0.94 : 1.0);
+                    if (Math.abs((this.bgmIngame.playbackRate || 1) - targetRate) > 0.005) {
+                        this.bgmIngame.playbackRate = targetRate;
+                    }
+                } catch (e) {}
+            }
+
+            playShoot(type, weaponId = 0, worldX = null, worldY = null) {
                 if (this.muted) return;
                 this.init();
 
                 let played = false;
                 if (weaponId === 1) { // Shotgun M1014
-                    played = this.playSample("shotgun", 0.75, 0.06);
-                    setTimeout(() => this.playSample("shotgun_shell", 0.45), 240);
+                    played = this.playSample("shotgun", 0.75, 0.06, worldX, worldY);
+                    if (worldX === null) setTimeout(() => this.playSample("shotgun_shell", 0.45), 240);
                 } else if (weaponId === 2) { // Minigun M134
-                    played = this.playSample("minigun", 0.65, 0.08);
-                    if (Math.random() < 0.4) setTimeout(() => this.playSample("shell_drop", 0.3), 160);
+                    played = this.playSample("minigun", 0.65, 0.08, worldX, worldY);
+                    if (worldX === null && Math.random() < 0.4) setTimeout(() => this.playSample("shell_drop", 0.3), 160);
                 } else if (weaponId === 3 || type === "flame" || type === "boss_flame") { // Flamethrower
                     if (performance.now() - this.lastFlameTime < 75) return;
                     this.lastFlameTime = performance.now();
-                    played = this.playSample("flamethrower", 0.55, 0.08);
+                    played = this.playSample("flamethrower", 0.55, 0.08, worldX, worldY);
                 } else if (weaponId === 4 || type === "cryo") { // M4-Cryo
-                    played = this.playSample("cryo", 0.75, 0.05);
+                    played = this.playSample("cryo", 0.75, 0.05, worldX, worldY);
                 } else if (weaponId === 5 || type === "plasma" || type === "boss_plasma") { // Gauss M82-G
-                    played = this.playSample("plasma", 0.85, 0.04);
+                    played = this.playSample("plasma", 0.85, 0.04, worldX, worldY);
                 } else if (weaponId === 6 || type === "laser") { // Hyperion Laser
                     if (performance.now() - (this.lastLaserTime || 0) < 65) return;
                     this.lastLaserTime = performance.now();
-                    played = this.playSample("plasma", 0.45, 0.12);
+                    played = this.playSample("plasma", 0.45, 0.12, worldX, worldY);
                 } else { // Pistol Song Lục MK23
-                    played = this.playSample("pistol", 0.7, 0.06);
-                    if (Math.random() < 0.45) setTimeout(() => this.playSample("shell_drop", 0.35), 180);
+                    played = this.playSample("pistol", 0.7, 0.06, worldX, worldY);
+                    if (worldX === null && Math.random() < 0.45) setTimeout(() => this.playSample("shell_drop", 0.35), 180);
                 }
 
                 if (!played && this.ctx) {
@@ -15645,6 +16182,139 @@
             return idx;
         }
 
+        // ============================================================================
+        // FLOW FIELD WEB WORKER OFFLOAD (CHẠY BFS 11.700 Ô TRÊN LUỒNG RIÊNG KHÔNG GÂY SPIKE)
+        // ============================================================================
+        let _flowWorker = null;
+        let _flowWorkerBusy = false;
+        let _flowWorkerMapSynced = false;
+
+        function initFlowFieldWorker() {
+            if (_flowWorker || typeof Worker === "undefined" || typeof Blob === "undefined") return;
+            if (window.location && window.location.protocol === "file:") return;
+            try {
+                const workerSrc = `
+                    let COLS = 0, ROWS = 0, blocked = null, penalty = null, dist = null, inQueue = null, queue = null, dirX = null, dirY = null;
+                    const NB = [[-1,0,10],[1,0,10],[0,-1,10],[0,1,10],[-1,-1,14],[1,-1,14],[-1,1,14],[1,1,14]];
+                    self.onmessage = function(ev) {
+                        const msg = ev.data;
+                        if (msg.type === "init") {
+                            COLS = msg.cols; ROWS = msg.rows;
+                            const total = COLS * ROWS;
+                            blocked = new Uint8Array(msg.blocked);
+                            penalty = new Uint8Array(msg.penalty);
+                            dist = new Int32Array(total);
+                            inQueue = new Uint8Array(total);
+                            queue = new Int32Array(total * 4);
+                            dirX = new Float32Array(total);
+                            dirY = new Float32Array(total);
+                            return;
+                        }
+                        if (msg.type === "compute" && blocked) {
+                            dist.fill(-1);
+                            inQueue.fill(0);
+                            let head = 0, tail = 0;
+                            const qMax = queue.length;
+                            const seeds = msg.seeds || [];
+                            for (let s = 0; s < seeds.length; s++) {
+                                const idx = seeds[s];
+                                if (idx >= 0 && idx < dist.length && !inQueue[idx] && tail < qMax) {
+                                    queue[tail++] = idx; dist[idx] = 0; inQueue[idx] = 1;
+                                }
+                            }
+                            while (head < tail) {
+                                const curr = queue[head++];
+                                inQueue[curr] = 0;
+                                const cr = (curr / COLS) | 0;
+                                const cc = curr - cr * COLS;
+                                const cd = dist[curr];
+                                for (let d = 0; d < 8; d++) {
+                                    const dc = NB[d][0], dr = NB[d][1], sc = NB[d][2];
+                                    const nc = cc + dc, nr = cr + dr;
+                                    if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+                                    const nIdx = nr * COLS + nc;
+                                    if (blocked[nIdx]) continue;
+                                    if (dc !== 0 && dr !== 0 && (blocked[cr * COLS + nc] || blocked[nr * COLS + cc])) continue;
+                                    const nd = cd + sc + penalty[nIdx];
+                                    const od = dist[nIdx];
+                                    if (od === -1 || nd < od) {
+                                        dist[nIdx] = nd;
+                                        if (!inQueue[nIdx] && tail < qMax) { inQueue[nIdx] = 1; queue[tail++] = nIdx; }
+                                    }
+                                }
+                            }
+                            for (let r = 0; r < ROWS; r++) {
+                                for (let c = 0; c < COLS; c++) {
+                                    const idx = r * COLS + c;
+                                    const cd = dist[idx];
+                                    if (cd <= 0) { dirX[idx] = 0; dirY[idx] = 0; continue; }
+                                    let bestD = cd, bestVx = 0, bestVy = 0, gradX = 0, gradY = 0;
+                                    for (let d = 0; d < 8; d++) {
+                                        const dc = NB[d][0], dr = NB[d][1];
+                                        const nc = c + dc, nr = r + dr;
+                                        if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+                                        const nIdx = nr * COLS + nc;
+                                        if (blocked[nIdx]) continue;
+                                        if (dc !== 0 && dr !== 0 && (blocked[r * COLS + nc] || blocked[nr * COLS + c])) continue;
+                                        const nd = dist[nIdx];
+                                        if (nd >= 0 && nd < cd) {
+                                            const drop = cd - nd;
+                                            const invLen = (dc !== 0 && dr !== 0) ? 0.70710678 : 1.0;
+                                            gradX += dc * invLen * drop; gradY += dr * invLen * drop;
+                                            if (nd < bestD) { bestD = nd; bestVx = dc * invLen; bestVy = dr * invLen; }
+                                        }
+                                    }
+                                    const vx = bestVx * 0.65 + gradX * 0.35;
+                                    const vy = bestVy * 0.65 + gradY * 0.35;
+                                    const len = Math.sqrt(vx * vx + vy * vy);
+                                    if (len > 0.0001) { dirX[idx] = vx / len; dirY[idx] = vy / len; }
+                                    else { dirX[idx] = 0; dirY[idx] = 0; }
+                                }
+                            }
+                            const outDist = new Int32Array(dist);
+                            const outX = new Float32Array(dirX);
+                            const outY = new Float32Array(dirY);
+                            self.postMessage({ type: "done", dist: outDist.buffer, dirX: outX.buffer, dirY: outY.buffer }, [outDist.buffer, outX.buffer, outY.buffer]);
+                        }
+                    };
+                `;
+                const blob = new Blob([workerSrc], { type: "application/javascript" });
+                _flowWorker = new Worker(URL.createObjectURL(blob));
+                _flowWorker.onmessage = function(ev) {
+                    _flowWorkerBusy = false;
+                    if (ev.data && ev.data.type === "done") {
+                        flowGrid.dist.set(new Int32Array(ev.data.dist));
+                        flowGrid.dirX.set(new Float32Array(ev.data.dirX));
+                        flowGrid.dirY.set(new Float32Array(ev.data.dirY));
+                    }
+                };
+                _flowWorker.onerror = function() {
+                    _flowWorkerBusy = false;
+                    try { _flowWorker.terminate(); } catch (e) {}
+                    _flowWorker = null;
+                };
+            } catch (e) {
+                _flowWorker = null;
+            }
+        }
+
+        function syncFlowGridToWorker() {
+            if (!_flowWorker) initFlowFieldWorker();
+            if (!_flowWorker) return;
+            try {
+                _flowWorker.postMessage({
+                    type: "init",
+                    cols: FLOW_COLS,
+                    rows: FLOW_ROWS,
+                    blocked: flowGrid.blocked,
+                    penalty: flowGrid.penalty
+                });
+                _flowWorkerMapSynced = true;
+            } catch (e) {
+                _flowWorkerMapSynced = false;
+            }
+        }
+
         const FLOW_NEIGHBORS = [
             [-1, 0, 10], [1, 0, 10], [0, -1, 10], [0, 1, 10],
             [-1, -1, 14], [1, -1, 14], [-1, 1, 14], [1, 1, 14]
@@ -15671,6 +16341,7 @@
             ) {
                 return;
             }
+            const wasDirty = flowGrid.dirty;
             flowGrid.lastPc = pc;
             flowGrid.lastPr = pr;
             flowGrid.lastTc = tc;
@@ -15678,6 +16349,28 @@
             flowGrid.lastPlayerDown = isDown;
             flowGrid.lastTeammateDown = mateDown;
             flowGrid.dirty = false;
+
+            if (wasDirty || !_flowWorkerMapSynced) {
+                syncFlowGridToWorker();
+            }
+
+            // Đẩy sang Web Worker khi chạy định kỳ trong trận (0ms block main thread!)
+            if (!forceUpdate && _flowWorker && _flowWorkerMapSynced && !_flowWorkerBusy) {
+                const seeds = [];
+                if (!player.isDown || !hasTeammate) {
+                    seeds.push(resolveUnblockedCellIdx(pr, pc, player.x, player.y));
+                }
+                if (hasTeammate && tr >= 0 && tc >= 0) {
+                    seeds.push(resolveUnblockedCellIdx(tr, tc, window.teammate.x, window.teammate.y));
+                }
+                _flowWorkerBusy = true;
+                try {
+                    _flowWorker.postMessage({ type: "compute", seeds });
+                    return;
+                } catch (e) {
+                    _flowWorkerBusy = false;
+                }
+            }
 
             flowGrid.dist.fill(-1);
             flowGrid.inQueue.fill(0);
@@ -18902,6 +19595,23 @@
         }
 
         function pickEnemyTypeForWave(waveNum) {
+            const mId = window.currentMapId || 1;
+            const isEndless = (window.gameMode === "endless");
+            const rSpecial = Math.random();
+            // Tích hợp 4 chủng loài quái chiến thuật mới theo tiến trình bản đồ / Endless
+            if ((isEndless && waveNum >= 2) || (mId >= 2 && waveNum >= 3)) {
+                if (rSpecial < 0.095) return "swarmer"; // Cảm tử axit
+            }
+            if ((isEndless && waveNum >= 4) || (mId >= 4 && waveNum >= 3)) {
+                if (rSpecial >= 0.095 && rSpecial < 0.165) return "weaver"; // Tạo khiên Aegis
+            }
+            if ((isEndless && waveNum >= 5) || (mId >= 5 && waveNum >= 2)) {
+                if (rSpecial >= 0.165 && rSpecial < 0.235) return "lurker"; // Tàng hình trong bóng tối
+            }
+            if ((isEndless && waveNum >= 7) || (mId >= 7 && waveNum >= 3)) {
+                if (rSpecial >= 0.235 && rSpecial < 0.295) return "goliath"; // Khiên giáp mặt trước
+            }
+
             const spec = getDynamicWaveSpec(waveNum);
             const w = spec.weights;
             const r = Math.random();
@@ -19004,6 +19714,12 @@
                     e.legs = cfg.legs || 3;
                     e.ranged = !!cfg.ranged;
                     e.burstTriShot = !!cfg.burstTriShot;
+                    e.volatileExploder = !!cfg.volatileExploder;
+                    e.shieldWeaver = !!cfg.shieldWeaver;
+                    e.stealthLurker = !!cfg.stealthLurker;
+                    e.frontArmored = !!cfg.frontArmored;
+                    e.aegisShield = 0;
+                    e.weaverCooldown = 140 + Math.floor(Math.random() * 60);
                     e.shootCooldown = e.isElite ? (85 + Math.random() * 40) : (105 + Math.random() * 75);
                     e.hitFlash = 0;
                     e.burnTimer = 0;
@@ -19021,6 +19737,8 @@
                     e.serverAngle = e.angle;
                     e.spawnedAt = performance.now();
                     enemiesById.set(e.id, e);
+                    // O(1) chèn ngay quái mới sinh vào Spatial Hash Grid (loại bỏ cần dựng lại toàn bộ lưới lần 2)
+                    insertEnemyIntoSpatialGrid(i);
 
                     // Gửi gói tin SPAWN_ENEMY sang Client
                     if (isCoopHost()) {
@@ -19142,6 +19860,8 @@
                         e.targetPlayerId = pickAuthoritativeTargetPlayerId(e.x, e.y);
                         e.spawnedAt = performance.now();
                         enemiesById.set(e.id, e);
+                    // O(1) chèn ngay quái mới sinh vào Spatial Hash Grid (loại bỏ cần dựng lại toàn bộ lưới lần 2)
+                    insertEnemyIntoSpatialGrid(i);
                         activeBosses.push(e);
 
                         if (isCoopHost()) {
@@ -19852,6 +20572,9 @@
             player.dashActiveTimer = 11;
             player.dashVx = dx * 15.5;
             player.dashVy = dy * 15.5;
+            if (window.XENO_V3 && typeof window.XENO_V3.onPlayerDash === "function") {
+                window.XENO_V3.onPlayerDash();
+            }
             sfx.playShoot("cryo");
             addFloatingText(player.x, player.y - 20, "LƯỚT PHẢN LỰC!", "#38bdf8");
         }
@@ -20341,7 +21064,8 @@
             if (!w) return;
             const now = performance.now();
 
-            const rateMult = (player.speedBuffTimer > 0 || player.overdriveBuffTimer > 0) ? 0.68 : 1.0;
+            const v3RateMult = (window.XENO_V3 && typeof window.XENO_V3.getFireRateMult === "function") ? window.XENO_V3.getFireRateMult() : 1.0;
+            const rateMult = ((player.speedBuffTimer > 0 || player.overdriveBuffTimer > 0) ? 0.68 : 1.0) * v3RateMult;
             if (now - player.lastShotTime < w.fireRate * rateMult) return;
 
             if (w.ammo <= 0 && player.overdriveBuffTimer <= 0) {
@@ -20359,6 +21083,9 @@
             }
             player.muzzleFlash = 4;
             screenShake = Math.min(14, screenShake + w.shake);
+            if (window.XENO_V3) {
+                window.XENO_V3.onPlayerShoot(w);
+            }
 
             sfx.playShoot(w.type, w.id !== undefined ? w.id : player.currentWeapon);
 
@@ -20502,16 +21229,27 @@
                             const actualDmg = PVP_WEAPON_DAMAGE[6] || 14.0;
                             bakeBloodSplatter(window.teammate.x, window.teammate.y, 8, 0.5);
                             if (frameCounter % 3 === 0) {
-                                // Chỉ trừ máu dự đoán trên đúng tick gửi PVP_HIT và KHÔNG tự gán teammate.isDown = true phía người bắn
-                                window.teammate._lastPredHitAt = performance.now();
-                                window.teammate.hp = Math.max(1, (typeof window.teammate.hp === "number" ? window.teammate.hp : 100) - actualDmg);
-                                if (typeof XENO_COOP !== "undefined" && XENO_COOP.connected) {
-                                    XENO_COOP.sendPacket({
-                                        t: "PVP_HIT",
-                                        dmg: actualDmg,
-                                        weaponId: 6,
-                                        fromGunLevel: PVP_GUNGAME_STATE.gunLevel
-                                    });
+                                // Chế độ Solo 1v1 Tập luyện với Bot: trừ máu & hạ gục Bot cục bộ
+                                if (!isCoopActive() && window.PVP_PRACTICE_BOT && window.PVP_PRACTICE_BOT.active) {
+                                    window.teammate.hp = Math.max(0, (window.teammate.hp || 100) - actualDmg);
+                                    if (window.XENO_V3) window.XENO_V3.triggerHitMarker(window.teammate.hp <= 0 ? "kill" : "normal");
+                                    if (window.teammate.hp <= 0) {
+                                        window.teammate.isDown = true;
+                                        window.PVP_PRACTICE_BOT.respawnTimer = 150;
+                                        advancePvPGunLevel();
+                                    }
+                                } else {
+                                    // Chỉ trừ máu dự đoán trên đúng tick gửi PVP_HIT và KHÔNG tự gán teammate.isDown = true phía người bắn
+                                    window.teammate._lastPredHitAt = performance.now();
+                                    window.teammate.hp = Math.max(1, (typeof window.teammate.hp === "number" ? window.teammate.hp : 100) - actualDmg);
+                                    if (typeof XENO_COOP !== "undefined" && XENO_COOP.connected) {
+                                        XENO_COOP.sendPacket({
+                                            t: "PVP_HIT",
+                                            dmg: actualDmg,
+                                            weaponId: 6,
+                                            fromGunLevel: PVP_GUNGAME_STATE.gunLevel
+                                        });
+                                    }
                                 }
                             }
                         }
@@ -20560,22 +21298,47 @@
                         damageSupplyCrate(cr, totalDmg);
                     }
                 }
-                for (let j = 0; j < MAX_ENEMIES; j++) {
-                    const e = enemies[j];
-                    if (!e.active) continue;
-                    const rSum = e.radius + beamHalfWidth;
-                    if (pointToSegmentDistSq(e.x, e.y, muzzleX, muzzleY, endX, endY) <= rSum * rSum) {
-                        damageEnemy(e, totalDmg, dirX * w.knockback, dirY * w.knockback, "laser");
-                        if (frameCounter % 2 === 0) {
-                            spawnParticle(
-                                e.x + (Math.random() - 0.5) * 10,
-                                e.y + (Math.random() - 0.5) * 10,
-                                (Math.random() - 0.5) * 5,
-                                (Math.random() - 0.5) * 5,
-                                player.laserHeat > 0.65 ? "#f472b6" : "#22d3ee",
-                                3.0,
-                                10
-                            );
+                // LASER HYPERION X-7: GRID DDA RAY TRAVERSAL O(k) (THAY VÌ DUYỆT TUYẾN TÍNH 520 QUÁI)
+                _laserStampTick = (_laserStampTick + 1) & 0xFFFF;
+                if (_laserStampTick === 0) {
+                    _laserCellStamp.fill(0);
+                    _laserStampTick = 1;
+                }
+                const beamLen = Math.hypot(endX - muzzleX, endY - muzzleY) || 1;
+                const ddaStep = ENEMY_GRID_CELL * 0.45;
+                for (let bd = 0; bd <= beamLen + ddaStep; bd += ddaStep) {
+                    const clampD = Math.min(bd, beamLen);
+                    const sx = muzzleX + dirX * clampD;
+                    const sy = muzzleY + dirY * clampD;
+                    const gCol = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, (sx / ENEMY_GRID_CELL) | 0));
+                    const gRow = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, (sy / ENEMY_GRID_CELL) | 0));
+                    for (let rr = Math.max(0, gRow - 1); rr <= Math.min(ENEMY_GRID_ROWS - 1, gRow + 1); rr++) {
+                        for (let cc = Math.max(0, gCol - 1); cc <= Math.min(ENEMY_GRID_COLS - 1, gCol + 1); cc++) {
+                            const cIdx = rr * ENEMY_GRID_COLS + cc;
+                            if (_laserCellStamp[cIdx] === _laserStampTick) continue;
+                            _laserCellStamp[cIdx] = _laserStampTick;
+                            let j = enemyGridHead[cIdx];
+                            while (j !== -1) {
+                                const e = enemies[j];
+                                if (e.active) {
+                                    const rSum = e.radius + beamHalfWidth;
+                                    if (pointToSegmentDistSq(e.x, e.y, muzzleX, muzzleY, endX, endY) <= rSum * rSum) {
+                                        damageEnemy(e, totalDmg, dirX * w.knockback, dirY * w.knockback, "laser");
+                                        if (frameCounter % 2 === 0) {
+                                            spawnParticle(
+                                                e.x + (Math.random() - 0.5) * 10,
+                                                e.y + (Math.random() - 0.5) * 10,
+                                                (Math.random() - 0.5) * 5,
+                                                (Math.random() - 0.5) * 5,
+                                                player.laserHeat > 0.65 ? "#f472b6" : "#22d3ee",
+                                                3.0,
+                                                10
+                                            );
+                                        }
+                                    }
+                                }
+                                j = enemyGridNext[j];
+                            }
                         }
                     }
                 }
@@ -20748,18 +21511,69 @@
                 }
             }
 
+            // =========================================================================
+            // XENO V3: CHÍ MẠNG, KHIÊN AEGIS WEAVER, GIÁP MẶT TRƯỚC GOLIATH & COMBO NGUYÊN TỐ
+            // =========================================================================
+            let isCritHit = false;
+            if (window.XENO_V3 && attackerId !== "client") {
+                const mod = window.XENO_V3.processOutgoingDamage(e, dmg, bulletType);
+                dmg = mod.dmg;
+                isCritHit = mod.isCrit;
+            }
+
+            // Siege Goliath: Khiên mặt trước 120° giảm 68% sát thương đạn thường (bị xuyên bởi Gauss/Laser/Flame hoặc đánh bọc hậu!)
+            if (e.frontArmored && bulletType !== "plasma" && bulletType !== "laser" && bulletType !== "flame" && bulletType !== "flame_dot" && bulletType !== "acid" && bulletType !== "elemental") {
+                const hitFromAng = Math.atan2(player.y - e.y, player.x - e.x);
+                let faceDiff = hitFromAng - (e.angle || 0);
+                while (faceDiff > Math.PI) faceDiff -= Math.PI * 2;
+                while (faceDiff < -Math.PI) faceDiff += Math.PI * 2;
+                if (Math.abs(faceDiff) < 1.05) {
+                    dmg *= 0.32;
+                    if (Math.random() < 0.35) {
+                        spawnParticle(e.x + Math.cos(e.angle) * e.radius, e.y + Math.sin(e.angle) * e.radius, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, "#fbbf24", 2.8, 12);
+                    }
+                }
+            }
+
+            // Aegis Weaver Shield hấp thụ sát thương cho quái được bảo kê
+            if (!e.isBoss && e.aegisShield > 0) {
+                if (dmg <= e.aegisShield) {
+                    e.aegisShield -= dmg;
+                    dmg = 0;
+                    spawnParticle(e.x, e.y, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, "#22d3ee", 2.5, 10);
+                } else {
+                    dmg -= e.aegisShield;
+                    e.aegisShield = 0;
+                }
+            }
+
             e.hp -= dmg;
             e.hitFlash = 4;
             sfx.playMonsterHit();
+            if (window.XENO_V3 && attackerId !== "client" && bulletType !== "flame_dot" && bulletType !== "acid") {
+                window.XENO_V3.triggerHitMarker(e.hp <= 0 ? "kill" : (isCritHit ? "crit" : "normal"));
+                window.XENO_V3.recordDamageDealt(dmg, player.currentWeapon, isCritHit);
+            }
             const kbScale = e.isBoss ? 0.04 : (e.isElite ? 0.35 : 1.0);
             e.x += (kx || 0) * kbScale;
             e.y += (ky || 0) * kbScale;
             resolveWallSliding(e);
 
+            // Phản ứng Nguyên tố: Lửa + Băng = SỐC NHIỆT | Gauss/Laze + Hồ Axit = XUNG ĐIỆN CHUỖI
+            if (window.XENO_V3 && bulletType !== "elemental") {
+                if ((bulletType === "flame" && e.chillTimer > 0) || (bulletType === "cryo" && e.burnTimer > 0)) {
+                    window.XENO_V3.triggerThermalShock(e);
+                } else if ((bulletType === "plasma" || bulletType === "laser") && e.nuclearSlowTimer > 0 && Math.random() < 0.45) {
+                    window.XENO_V3.triggerElectroAcidChain(e);
+                }
+            }
+
             if (bulletType === "flame" && !e.isBoss) {
                 e.burnTimer = 95;
             } else if (bulletType === "cryo" && !e.isBoss) {
                 e.chillTimer = 180;
+            } else if (window.XENO_V3 && window.XENO_V3.hasPerk("cryo_rounds") && !e.isBoss && Math.random() < 0.22) {
+                e.chillTimer = Math.max(e.chillTimer || 0, 90);
             }
 
             if (e.isBoss) updateBossHUD();
@@ -20858,11 +21672,31 @@
                 });
             }
 
+            // XENO V3: Combo Killstreak, Volatile Swarmer Explosion, Vampiric Perk, Chain Corpse Blast & Boss Rush
+            if (window.XENO_V3) {
+                window.XENO_V3.onEnemyKilled(e, wasBoss, isPlasma, killerId);
+            }
+
             if (wasBoss) {
                 e.isBoss = false;
                 e.hp = 0;
                 updateBossHUD();
                 const remainingBosses = getAliveBosses().length;
+                if (window.gameMode === "boss_rush" && window.XENO_V3) {
+                    if (remainingBosses === 0) {
+                        window.XENO_V3.advanceBossRushStage();
+                    }
+                    return;
+                }
+                if (window.gameMode === "endless") {
+                    if (remainingBosses === 0) {
+                        bossSpawned = false;
+                        addFloatingText(e.x, e.y - 30, "HẠ TRÙM ENDLESS! +$450!", "#c084fc");
+                        player.credits += 450;
+                        showToast("ĐÃ TIÊU DIỆT TRÙM ENDLESS!", "Tiếp tục chuẩn bị cho đợt quái kế tiếp mạnh hơn!");
+                    }
+                    return;
+                }
                 if (remainingBosses > 0) {
                     addFloatingText(e.x, e.y - 30, `ĐÃ HẠ 1 TRÙM! CÒN ${remainingBosses} TRÙM!`, "#fbbf24");
                     showToast("ĐÃ HẠ 1 TRÙM!", `Còn ${remainingBosses} Trùm trên bản đồ — Đi theo mũi tên đỏ quanh người để truy kích!`);
@@ -20934,6 +21768,10 @@
                 if (enemies[i].active) {
                     enemies[i].active = false;
                 }
+            }
+
+            if (window.XENO_V3 && typeof window.XENO_V3.renderPostMatchAnalytics === "function") {
+                window.XENO_V3.renderPostMatchAnalytics("winAnalyticsStrip", true);
             }
 
             const mapId = window.currentMapId;
@@ -21492,6 +22330,9 @@
                 );
                 setText("overKillsLabel", totalKillsCount);
                 setText("overTimeLabel", `${mm}:${ss}`);
+                if (window.XENO_V3 && typeof window.XENO_V3.renderPostMatchAnalytics === "function") {
+                    window.XENO_V3.renderPostMatchAnalytics("overAnalyticsStrip", false);
+                }
 
                 const overModal = byId("gameOverModal");
                 if (overModal) {
@@ -22996,6 +23837,7 @@
                             if (player.credits >= 350 && countActiveTurrets() < 4) {
                                 player.credits -= 350;
                                 const turretId = "turret_" + (window.XENO_COOP && window.XENO_COOP.isHost ? "h" : "c") + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+                                const tType = (window.XENO_V3 && window.XENO_V3.turretType) ? window.XENO_V3.turretType : "standard";
                                 turrets.push({
                                     id: turretId,
                                     active: true,
@@ -23003,6 +23845,8 @@
                                     y: pendingTurretDeploy.y,
                                     angle: pendingTurretDeploy.angle,
                                     fireCooldown: 0,
+                                    turretType: tType,
+                                    supportTick: 0,
                                     isTeammate: false,
                                     owner: (window.XENO_COOP && window.XENO_COOP.isHost) ? "host" : "client"
                                 });
@@ -23040,10 +23884,31 @@
                 }
             }
 
-            // Deployed Auto-Turrets Firing Logic
+            // Deployed Auto-Turrets Firing & Support Logic (Standard / Cryo / Support Beacon)
             for (let t = 0; t < turrets.length; t++) {
                 const tr = turrets[t];
                 if (!tr.active) continue;
+                // Trụ Hỗ Trợ (Support Beacon): Hồi Giáp + Đạn cho người chơi đứng trong 190px mỗi 3 giây
+                if (tr.turretType === "support") {
+                    tr.supportTick = (tr.supportTick || 0) + 1;
+                    if (tr.supportTick >= 180) {
+                        tr.supportTick = 0;
+                        if (!player.isDown && Math.hypot(player.x - tr.x, player.y - tr.y) <= 190) {
+                            if (player.armor < player.maxArmor) {
+                                player.armor = Math.min(player.maxArmor, player.armor + 12);
+                            }
+                            const cw = WEAPON_DATA[player.currentWeapon];
+                            if (cw && cw.maxAmmo !== Infinity && cw.ammo < cw.maxAmmo) {
+                                cw.ammo = Math.min(cw.maxAmmo, cw.ammo + Math.max(4, Math.round(cw.maxAmmo * 0.06)));
+                                updateWeaponDockHUD();
+                            }
+                            shockwaveRings.push({ x: tr.x, y: tr.y, r: 10, maxR: 150, color: "#10b981", alpha: 0.7 });
+                            addFloatingText(player.x, player.y - 26, "+12 GIÁP & ĐẠN (TRỤ HỖ TRỢ)", "#34d399");
+                            updateTopLeftHUD();
+                        }
+                    }
+                    continue;
+                }
                 if (tr.fireCooldown > 0) tr.fireCooldown--;
                 if (tr.fireCooldown <= 0) {
                     let target = null;
@@ -23089,12 +23954,13 @@
                         const b2x = tr.x + cos * forwardDist - sin * barrelOffset;
                         const b2y = tr.y + sin * forwardDist + cos * barrelOffset;
 
+                        const isCryoTurret = (tr.turretType === "cryo");
                         const bulletCfg = {
-                            speed: 23,
-                            damage: 9.5, // Chia đôi sát thương từng viên (2 x 9.5 = 19 tổng sát thương như gốc)
-                            color: tr.isTeammate ? "#fbbf24" : "#fde047",
-                            size: 2.8,
-                            type: "bullet",
+                            speed: isCryoTurret ? 20 : 23,
+                            damage: isCryoTurret ? 8.0 : 9.5,
+                            color: isCryoTurret ? "#38bdf8" : (tr.isTeammate ? "#fbbf24" : "#fde047"),
+                            size: isCryoTurret ? 4.0 : 2.8,
+                            type: isCryoTurret ? "cryo" : "bullet",
                             knockback: 1.4
                         };
 
@@ -23128,15 +23994,17 @@
                 }
             }
 
-            // Dynamic Multi-Wave Spawner & Multi-Boss Wave Trigger (Rule A: HOST-AUTHORITATIVE ONLY - Bỏ qua trong PvP Gun Game)
-            if (!isCoopClient() && window.gameMode !== "pvp_gungame") {
-                const totalWaves = getTotalWavesForCurrentMap();
-                const spec = getDynamicWaveSpec(currentWave);
-                const waveQuota = Math.max(10, Math.round(spec.total * currentDifficulty.densityMult));
-                const maxConcurrent = Math.max(8, Math.round(spec.maxActive * currentDifficulty.densityMult));
-                const spawnInterval = Math.max(18, Math.round(spec.interval * currentDifficulty.spawnIntervalMult));
+            // Dynamic Multi-Wave Spawner & Multi-Boss Wave Trigger (Hỗ trợ Campaign, Endless Horde & Boss Rush)
+            if (!isCoopClient() && window.gameMode !== "pvp_gungame" && window.gameMode !== "bomb_defusal" && window.gameMode !== "boss_rush") {
+                const isEndlessMode = (window.gameMode === "endless");
+                const totalWaves = isEndlessMode ? 9999 : getTotalWavesForCurrentMap();
+                const spec = getDynamicWaveSpec(isEndlessMode ? Math.min(12, currentWave) : currentWave);
+                const endlessScale = isEndlessMode ? (1 + Math.max(0, currentWave - 1) * 0.14) : 1.0;
+                const waveQuota = Math.max(10, Math.round(spec.total * currentDifficulty.densityMult * endlessScale));
+                const maxConcurrent = Math.min(90, Math.max(8, Math.round(spec.maxActive * currentDifficulty.densityMult * (isEndlessMode ? Math.min(2.2, 1 + currentWave * 0.08) : 1))));
+                const spawnInterval = Math.max(14, Math.round(spec.interval * currentDifficulty.spawnIntervalMult));
 
-                if (currentWave >= totalWaves && !bossSpawned) {
+                if (!isEndlessMode && currentWave >= totalWaves && !bossSpawned) {
                     spawnBossSquad();
                 }
 
@@ -23158,24 +24026,36 @@
                     spawnedInWave = 0;
                     spawnTick = 0;
                     updateTopLeftHUD();
-                    if (currentWave >= totalWaves) {
+                    if (isEndlessMode && window.XENO_V3) {
+                        window.XENO_V3.recordEndlessWave(currentWave);
+                        if (currentWave % 5 === 0) {
+                            bossSpawned = false;
+                            spawnBossSquad();
+                        }
+                    }
+                    // Mở bảng chọn Chip Cấy Ghép (Roguelite Perk) mỗi 2 đợt quái trong Campaign & Endless!
+                    if (window.XENO_V3 && currentWave % 2 === 1 && currentWave >= 3 && !isCoopActive()) {
+                        window.XENO_V3.openPerkSelection();
+                    }
+                    if (!isEndlessMode && currentWave >= totalWaves) {
                         spawnBossSquad();
                     } else {
-                        const waveHint = (window.currentMapId === 1)
-                            ? `Quái loại 1 & 2 đang tiến vào — Bắn vỡ Cụm Thùng Gỗ & Cụm 3 Bình Nguyên Tử để lấy lợi thế!`
-                            : ((window.currentMapId === 2)
-                                ? `Nhịp độ tăng nhẹ — Khai thác Siêu Máy Tính [E], Cụm 3 Bình Nguyên Tử và Kho Súng [B]!`
-                                : `Á Trùm Praetorian & Bầy Xeno tăng cường — Kiểm tra Kho Súng [B] hoặc đặt Tháp Pháo [T]!`);
+                        const waveHint = isEndlessMode
+                            ? `SINH TỒN VÔ TẬN — Đợt ${currentWave}! (Trùm xuất hiện mỗi 5 đợt)`
+                            : ((window.currentMapId === 1)
+                                ? `Quái loại 1 & 2 đang tiến vào — Bắn vỡ Cụm Thùng Gỗ & Cụm 3 Bình Nguyên Tử để lấy lợi thế!`
+                                : ((window.currentMapId === 2)
+                                    ? `Nhịp độ tăng nhẹ — Khai thác Siêu Máy Tính [E], Cụm 3 Bình Nguyên Tử và Kho Súng [B]!`
+                                    : `Á Trùm Praetorian & Bầy Xeno tăng cường — Kiểm tra Kho Súng [B] hoặc đặt Tháp Pháo [T]!`));
                         showToast(
-                            `ĐỢT QUÁI THỨ ${currentWave} / ${totalWaves}`,
+                            isEndlessMode ? `ENDLESS WAVE ${currentWave}` : `ĐỢT QUÁI THỨ ${currentWave} / ${totalWaves}`,
                             waveHint
                         );
                     }
                 }
             }
 
-            // Build 0-Allocation Spatial Grid for Enemies (dùng chung cho Đạn & Tách Quái O(N))
-            buildEnemySpatialGrid();
+            // Spatial Grid đã được dựng đầu frame + chèn O(1) khi spawnEnemy() -> Loại bỏ gọi trùng lần 2!
 
             // Update Bullets & Collisions
             for (let i = 0; i < MAX_BULLETS; i++) {
@@ -23339,6 +24219,21 @@
                         const baseDmg = (typeof PVP_WEAPON_DAMAGE[wId] === "number") ? PVP_WEAPON_DAMAGE[wId] : (b.damage * 0.35);
                         const actualDmg = Number((baseDmg * (player.overdriveBuffTimer > 0 ? 1.5 : 1.0)).toFixed(1));
 
+                        // Chế độ Solo 1v1 Tập luyện với Bot: trừ máu & thăng cấp vũ khí trực tiếp
+                        if (!isCoopActive() && window.PVP_PRACTICE_BOT && window.PVP_PRACTICE_BOT.active) {
+                            window.teammate.hp = Math.max(0, (typeof window.teammate.hp === "number" ? window.teammate.hp : 100) - actualDmg);
+                            bakeBloodSplatter(window.teammate.x, window.teammate.y, 14, 0.7);
+                            if (typeof sfx !== "undefined" && sfx && sfx.playArmorHit) sfx.playArmorHit();
+                            addFloatingText(window.teammate.x, window.teammate.y - 25, `-${actualDmg}`, "#f43f5e");
+                            if (window.XENO_V3) window.XENO_V3.triggerHitMarker(window.teammate.hp <= 0 ? "kill" : "normal");
+                            if (window.teammate.hp <= 0) {
+                                window.teammate.isDown = true;
+                                window.PVP_PRACTICE_BOT.respawnTimer = 150;
+                                advancePvPGunLevel();
+                            }
+                            continue;
+                        }
+
                         // Trừ máu dự đoán tức thời phía người bắn nhưng KHÔNG tự gán teammate.isDown = true trước khi nhận gói PVP_DOWN / down:1 từ đối thủ
                         window.teammate._lastPredHitAt = performance.now();
                         window.teammate.hp = Math.max(1, (typeof window.teammate.hp === "number" ? window.teammate.hp : 100) - actualDmg);
@@ -23346,6 +24241,7 @@
                         bakeBloodSplatter(window.teammate.x, window.teammate.y, 14, 0.7);
                         if (typeof sfx !== "undefined" && sfx && sfx.playArmorHit) sfx.playArmorHit();
                         addFloatingText(window.teammate.x, window.teammate.y - 25, `-${actualDmg}`, "#f43f5e");
+                        if (window.XENO_V3) window.XENO_V3.triggerHitMarker("normal");
 
                         if (typeof XENO_COOP !== "undefined" && XENO_COOP.connected) {
                             XENO_COOP.sendPacket({
@@ -23915,6 +24811,12 @@
 
             if (window.gameMode === "bomb_defusal" && typeof updateTacticalBombLogic === "function") {
                 updateTacticalBombLogic();
+            }
+            if (window.gameMode === "pvp_gungame" && typeof updateSoloPvPPracticeBot === "function") {
+                updateSoloPvPPracticeBot();
+            }
+            if (window.XENO_V3 && typeof window.XENO_V3.tick === "function") {
+                window.XENO_V3.tick(dt);
             }
         }
 
@@ -24794,9 +25696,17 @@
 
             drawMarinePlayer();
 
-            // Render Online Co-Op Teammate (Player 2)
-            if (window.XENO_COOP && window.XENO_COOP.active && window.teammate && window.teammate.active) {
+            // Render Online Co-Op Teammate (Player 2) hoặc Solo PvP Practice Bot
+            if (
+                window.teammate &&
+                window.teammate.active &&
+                ((window.XENO_COOP && window.XENO_COOP.active) || (window.gameMode === "pvp_gungame" && window.PVP_PRACTICE_BOT && window.PVP_PRACTICE_BOT.active))
+            ) {
                 drawTeammatePlayer();
+            }
+
+            if (window.XENO_V3 && typeof window.XENO_V3.renderWorldOverlays === "function") {
+                window.XENO_V3.renderWorldOverlays(camX, camY);
             }
 
             // Render Tactical Bomb Bot & Tactical Aim Lasers
@@ -30009,7 +30919,11 @@
                 return;
             }
 
-            const cache = XENO_RAM_CACHE.monsters[typeKey] || XENO_RAM_CACHE.monsters.crawler;
+            const cacheTypeKey = (typeKey === "swarmer") ? "crawler"
+                : (typeKey === "weaver" ? "spitter"
+                : (typeKey === "lurker" ? "stalker"
+                : (typeKey === "goliath" ? "brute" : typeKey)));
+            const cache = XENO_RAM_CACHE.monsters[cacheTypeKey] || XENO_RAM_CACHE.monsters.crawler;
             if (!cache) {
                 drawXenomorphMonsterProcedural(e, isGlobalFrozen);
                 return;
@@ -30029,6 +30943,58 @@
 
             ctx.save();
             ctx.translate(e.x, e.y);
+
+            // PHASE LURKER: Bán tàng hình trong màn đêm, lộ rõ khi lọt vào đèn pin hoặc bật Kính Nhìn Đêm [N]
+            if (e.stealthLurker) {
+                let revealAlpha = (player.nvgActive || generatorOnline || e.hitFlash > 0) ? 0.96 : 0.14;
+                if (revealAlpha < 0.9) {
+                    const ldx = e.x - player.x;
+                    const ldy = e.y - player.y;
+                    const lDist = Math.hypot(ldx, ldy);
+                    if (lDist < 165) {
+                        revealAlpha = 0.95;
+                    } else if (lDist < 580) {
+                        let angDiff = Math.atan2(ldy, ldx) - player.angle;
+                        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+                        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+                        if (Math.abs(angDiff) < 0.48) revealAlpha = 0.96;
+                    }
+                }
+                ctx.globalAlpha = revealAlpha;
+            }
+
+            // Vòng nhận diện trực quan cho 4 chủng loài mới & Khiên Aegis
+            if (e.aegisShield > 0) {
+                ctx.strokeStyle = "rgba(34, 211, 238, 0.85)";
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                safeArc(ctx, 0, 0, r * 1.32);
+                ctx.stroke();
+            }
+            if (e.volatileExploder) {
+                const pulseAcid = 0.55 + 0.45 * Math.sin(performance.now() * 0.018 + (e.id || 0));
+                ctx.fillStyle = `rgba(132, 204, 22, ${(0.28 * pulseAcid).toFixed(2)})`;
+                ctx.beginPath();
+                safeArc(ctx, 0, 0, r * (1.2 + pulseAcid * 0.25));
+                ctx.fill();
+            } else if (e.shieldWeaver) {
+                ctx.strokeStyle = "rgba(6, 182, 212, 0.65)";
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                safeArc(ctx, 0, 0, r * 1.45);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (e.frontArmored) {
+                ctx.save();
+                ctx.rotate(e.angle);
+                ctx.strokeStyle = "#f59e0b";
+                ctx.lineWidth = 4.2;
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 1.18, -1.05, 1.05);
+                ctx.stroke();
+                ctx.restore();
+            }
 
             // Ở chế độ Atlas 1-Blit, bóng tiếp đất 2.5D đã được đóng gói sẵn bên trong GPU ImageBitmap (0 lệnh safeArc CPU mỗi frame!)
             if (!useAtlas) {
@@ -31411,6 +32377,42 @@
             c.restore();
         }
 
+        // 2D RAYCASTED DYNAMIC FLASHLIGHT SHADOWS (ZERO-ALLOCATION BUFFER)
+        window.dynamicFlashlightShadows = true;
+        const _flashRayCount = 36;
+        const _flashPolyX = new Float32Array(_flashRayCount + 1);
+        const _flashPolyY = new Float32Array(_flashRayCount + 1);
+
+        function castFlashlightVisibilityCone(worldX, worldY, angle, coneHalf, maxRange) {
+            const stepAngle = (coneHalf * 2) / _flashRayCount;
+            const startAng = angle - coneHalf;
+            for (let i = 0; i <= _flashRayCount; i++) {
+                const a = startAng + i * stepAngle;
+                const ca = Math.cos(a);
+                const sa = Math.sin(a);
+                let hitD = maxRange;
+                for (let d = 28; d <= maxRange; d += 22) {
+                    const tx = worldX + ca * d;
+                    const ty = worldY + sa * d;
+                    if (pointHitsWall(tx, ty) || pointHitsClosedDoor(tx, ty)) {
+                        let lo = d - 22, hi = d;
+                        for (let b = 0; b < 3; b++) {
+                            const mid = (lo + hi) * 0.5;
+                            if (pointHitsWall(worldX + ca * mid, worldY + sa * mid) || pointHitsClosedDoor(worldX + ca * mid, worldY + sa * mid)) {
+                                hi = mid;
+                            } else {
+                                lo = mid;
+                            }
+                        }
+                        hitD = hi;
+                        break;
+                    }
+                }
+                _flashPolyX[i] = worldX + ca * hitD;
+                _flashPolyY[i] = worldY + sa * hitD;
+            }
+        }
+
         function renderScreenLighting(camX, camY) {
             if (!XENO_RAM_CACHE.initialized) initMonsterRamCache();
             const masks = XENO_RAM_CACHE.lightMasks;
@@ -31454,9 +32456,23 @@
                     lightCtx.restore();
                 }
 
-                // 2. Nón quét chùm đèn pin chiến thuật (Chỉ bật khi nhân vật còn sống, khi gục ngã chỉ còn đèn cấp cứu)
+                // 2. Nón quét chùm đèn pin chiến thuật (Tích hợp 2D Raycasted Shadows chắn bởi tường & cửa trượt!)
                 if (!isDown) {
+                    const useRayShadows = Boolean(
+                        window.dynamicFlashlightShadows &&
+                        (window.gameMode === "pvp_gungame" || window.gameMode === "bomb_defusal" || (window.WebglPostProcessor && window.WebglPostProcessor.graphicsTier >= 1))
+                    );
                     lightCtx.save();
+                    if (useRayShadows) {
+                        castFlashlightVisibilityCone(cx + camX, cy + camY, angle, 0.48, 580);
+                        lightCtx.beginPath();
+                        lightCtx.moveTo(cx, cy);
+                        for (let ri = 0; ri <= _flashRayCount; ri++) {
+                            lightCtx.lineTo(_flashPolyX[ri] - camX, _flashPolyY[ri] - camY);
+                        }
+                        lightCtx.closePath();
+                        lightCtx.clip();
+                    }
                     lightCtx.translate(cx, cy);
                     lightCtx.rotate(angle);
                     if (masks && masks.cone) {
@@ -31868,6 +32884,59 @@
             ctx.save();
             ctx.translate(mouse.screenX, mouse.screenY);
 
+            // DIEGETIC ARCS QUANH TÂM NGẮM: Trái = Đạn/Nhiệt Laze | Phải = Năng lượng Dash/Mana
+            const curW = WEAPON_DATA[player.currentWeapon];
+            const arcR = 21;
+            if (curW) {
+                const leftRatio = (curW.type === "laser")
+                    ? Math.min(1, player.laserHeat || 0)
+                    : (curW.maxAmmo === Infinity ? 1 : Math.max(0, Math.min(1, (curW.ammo || 0) / Math.max(1, curW.maxAmmo))));
+                ctx.strokeStyle = "rgba(15, 23, 42, 0.65)";
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(0, 0, arcR, Math.PI * 0.68, Math.PI * 1.32);
+                ctx.stroke();
+
+                ctx.strokeStyle = (curW.type === "laser" && leftRatio > 0.65) ? "#f472b6" : (leftRatio < 0.2 ? "#f43f5e" : "#38bdf8");
+                ctx.beginPath();
+                ctx.arc(0, 0, arcR, Math.PI * 1.32 - leftRatio * (Math.PI * 0.64), Math.PI * 1.32);
+                ctx.stroke();
+            }
+
+            const rightRatio = (window.gameMode === "pvp_gungame")
+                ? Math.max(0, Math.min(1, (player.mana || 0) / 100))
+                : Math.max(0, Math.min(1, 1 - (player.dashCooldown || 0) / 165));
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.65)";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, arcR, -Math.PI * 0.32, Math.PI * 0.32);
+            ctx.stroke();
+
+            ctx.strokeStyle = (window.gameMode === "pvp_gungame" && player.manaExhausted) ? "#f43f5e" : (rightRatio >= 0.99 ? "#34d399" : "#fbbf24");
+            ctx.beginPath();
+            ctx.arc(0, 0, arcR, Math.PI * 0.32 - rightRatio * (Math.PI * 0.64), Math.PI * 0.32);
+            ctx.stroke();
+
+            // HIT MARKER X PHẢN HỒI TRÚNG ĐẠN / CHÍ MẠNG / HẠ GỤC (ZERO-LAG COMBAT JUICE)
+            if (window.XENO_V3 && window.XENO_V3.hitMarkerTimer > 0) {
+                const hmAlpha = Math.min(1, window.XENO_V3.hitMarkerTimer / 9);
+                const hmCol = window.XENO_V3.hitMarkerKind === "kill" ? "#f43f5e"
+                    : (window.XENO_V3.hitMarkerKind === "crit" ? "#fbbf24" : "#ffffff");
+                const hmOut = window.XENO_V3.hitMarkerKind === "kill" ? 13 : 10;
+                const hmIn = 4.5;
+                ctx.save();
+                ctx.globalAlpha = hmAlpha;
+                ctx.strokeStyle = hmCol;
+                ctx.lineWidth = window.XENO_V3.hitMarkerKind === "kill" ? 2.4 : 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-hmOut, -hmOut); ctx.lineTo(-hmIn, -hmIn);
+                ctx.moveTo(hmOut, -hmOut);  ctx.lineTo(hmIn, -hmIn);
+                ctx.moveTo(-hmOut, hmOut);  ctx.lineTo(-hmIn, hmIn);
+                ctx.moveTo(hmOut, hmOut);   ctx.lineTo(hmIn, hmIn);
+                ctx.stroke();
+                ctx.restore();
+            }
+
             // Tùy chỉnh Asset Tâm Ngắm (Tự động nhận nếu có ảnh crosshair.png trong assets/)
             const crosshairAsset = (typeof CUSTOM_ASSETS !== "undefined") ? CUSTOM_ASSETS.crosshair : null;
             if (crosshairAsset && crosshairAsset.loaded && crosshairAsset.img && crosshairAsset.img.naturalWidth > 0) {
@@ -31877,14 +32946,15 @@
                 return;
             }
 
+            const recoilExpand = (window.XENO_V3 && window.XENO_V3.recoilKick) ? (window.XENO_V3.recoilKick * 1.4) : 0;
             ctx.strokeStyle = player.overdriveBuffTimer > 0 ? "#fb923c" : "#38bdf8";
             ctx.lineWidth = 1.6;
             ctx.beginPath();
-            safeArc(ctx, 0, 0, 9);
-            ctx.moveTo(-16, 0); ctx.lineTo(-6, 0);
-            ctx.moveTo(6, 0);   ctx.lineTo(16, 0);
-            ctx.moveTo(0, -16); ctx.lineTo(0, -6);
-            ctx.moveTo(0, 6);   ctx.lineTo(0, 16);
+            safeArc(ctx, 0, 0, 9 + recoilExpand * 0.5);
+            ctx.moveTo(-16 - recoilExpand, 0); ctx.lineTo(-6 - recoilExpand * 0.4, 0);
+            ctx.moveTo(6 + recoilExpand * 0.4, 0); ctx.lineTo(16 + recoilExpand, 0);
+            ctx.moveTo(0, -16 - recoilExpand); ctx.lineTo(0, -6 - recoilExpand * 0.4);
+            ctx.moveTo(0, 6 + recoilExpand * 0.4); ctx.lineTo(0, 16 + recoilExpand);
             /* 4 Chamfered 45° Mecha HUD Reticle Corner Brackets */
             ctx.moveTo(-14, -9); ctx.lineTo(-14, -11); ctx.lineTo(-11, -14); ctx.lineTo(-9, -14);
             ctx.moveTo(9, -14);  ctx.lineTo(11, -14);  ctx.lineTo(14, -11);  ctx.lineTo(14, -9);
@@ -32103,13 +33173,16 @@
             const isGameOverOpen = gameOverModal && !gameOverModal.classList.contains("hidden") && gameOverModal.style.display !== "none";
 
             const shouldHide = inLobby || isPausedModal || isArmoryOpen || isSysOpen || isVictoryOpen || isGameOverOpen || isGameOver || isMapWon;
+            const v3Hud = byId("xenoV3CombatHUD");
             if (shouldHide) {
                 botHud.classList.add("hidden");
                 botHud.style.display = "none";
+                if (v3Hud) v3Hud.classList.add("hidden");
                 return false;
             } else {
                 botHud.classList.remove("hidden");
                 botHud.style.display = "flex";
+                if (v3Hud) v3Hud.classList.remove("hidden");
                 return true;
             }
         }
@@ -35943,6 +37016,8 @@
             const isOnlineSession = Boolean(fromNetwork || isCoopActive());
             const isTacticalBombSession = (window.gameMode === "bomb_defusal");
             const isSoloPvPPractice = (window.gameMode === "pvp_gungame" && !isOnlineSession);
+            const isSpecialSoloMode = (window.gameMode === "endless" || window.gameMode === "boss_rush");
+            if (window.PVP_PRACTICE_BOT) window.PVP_PRACTICE_BOT.active = false;
             if (isTacticalBombSession) {
                 if (typeof PVP_GUNGAME_STATE !== "undefined") {
                     PVP_GUNGAME_STATE.active = false;
@@ -35951,8 +37026,8 @@
                 if (typeof updatePvPTopHUD === "function") {
                     updatePvPTopHUD();
                 }
-            } else if (isSoloPvPPractice) {
-                // Keep gameMode as "pvp_gungame" for practice
+            } else if (isSoloPvPPractice || isSpecialSoloMode) {
+                // Giữ nguyên chế độ đặc biệt đang chọn (Solo PvP Practice / Endless / Boss Rush)
             } else if (!isOnlineSession || keepSettingsOpen) {
                 window.gameMode = "campaign";
                 if (typeof PVP_GUNGAME_STATE !== "undefined") {
@@ -35962,6 +37037,9 @@
                 if (typeof updatePvPTopHUD === "function") {
                     updatePvPTopHUD();
                 }
+            }
+            if (window.XENO_V3 && typeof window.XENO_V3.onMatchReset === "function") {
+                window.XENO_V3.onMatchReset(carryOver);
             }
 
             // Nếu đang trong trận Co-Op mà người chơi bấm "CHƠI LẠI" (từ bảng Tạm dừng hoặc Thất bại), đồng bộ khởi động lại màn chơi cho cả 2 máy!
@@ -36739,6 +37817,12 @@
                     player.angle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
                 }
                 fireCurrentWeapon();
+            } else if (e.button === 1) {
+                // Chuột giữa: Thả Ping chiến thuật tại vị trí trỏ chuột
+                e.preventDefault();
+                if (window.XENO_V3 && typeof window.XENO_V3.dropTacticalPing === "function") {
+                    window.XENO_V3.dropTacticalPing(mouse.worldX, mouse.worldY);
+                }
             } else if (e.button === 2) {
                 // Chuột phải: Lướt né phản lực (Jetpack Dash) cực mượt chuẩn game hành động!
                 e.preventDefault();
@@ -38036,11 +39120,40 @@
                 return;
             }
 
+            // Phím tắt nhanh chọn Chip Perk [1][2][3] khi bảng Perk đang mở
+            if (window.XENO_V3 && window.XENO_V3.perkModalOpen) {
+                if (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3") {
+                    e.preventDefault();
+                    window.XENO_V3.pickPerkByIndex(parseInt(e.code.replace("Digit", ""), 10) - 1);
+                    return;
+                }
+                if (e.code === "Escape") {
+                    e.preventDefault();
+                    window.XENO_V3.closePerkModal();
+                    return;
+                }
+                return;
+            }
+
             if (isPaused || inLobby || isMapWon) return;
 
             if (["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7"].includes(e.code)) {
                 if (window.gameMode !== "pvp_gungame") {
                     selectWeaponSlot(parseInt(e.code.replace("Digit", ""), 10) - 1);
+                }
+            }
+            if (e.code === "KeyV" || e.code === "ShiftLeft") {
+                e.preventDefault();
+                if (window.XENO_V3 && typeof window.XENO_V3.triggerWeaponAltFire === "function") {
+                    window.XENO_V3.triggerWeaponAltFire();
+                }
+            } else if (e.code === "KeyG") {
+                if (window.XENO_V3 && typeof window.XENO_V3.dropTacticalPing === "function") {
+                    window.XENO_V3.dropTacticalPing(mouse.worldX, mouse.worldY);
+                }
+            } else if (e.code === "KeyY") {
+                if (window.XENO_V3 && typeof window.XENO_V3.cycleTurretType === "function") {
+                    window.XENO_V3.cycleTurretType();
                 }
             }
             if (e.code === "Space") {
@@ -40420,9 +41533,855 @@
             return WebglPostProcessor.init();
         }
 
+        // ============================================================================
+        // XENO V3 NEXT-GEN UPGRADE CORE:
+        // Combat Juice • Elemental Combos • Roguelite Perks • Weapon Alt-Fire [V]
+        // 3 Turret Modes [Y] • Tactical Ping [G] • Biome Hazards • Endless & Boss Rush
+        // Gamepad API • Adaptive Quality • Post-Match Analytics • Achievements
+        // ============================================================================
+        const XENO_V3 = {
+            hitMarkerTimer: 0,
+            hitMarkerKind: "normal",
+            recoilKick: 0,
+            comboCount: 0,
+            comboTimer: 0,
+            maxCombo: 0,
+            altFireCooldown: 0,
+            altFireMaxCooldown: 240,
+            turretType: "standard", // "standard" | "cryo" | "support"
+            activePerks: {},
+            perkModalOpen: false,
+            pendingPerkChoices: [],
+            tacticalPings: [],
+            dashMines: [],
+            biomeHazardTimer: 0,
+            biomeZones: [],
+            bossRushStage: 1,
+            bossRushStartMs: 0,
+            frameTimeSamples: [],
+            adaptiveParticleSkip: false,
+            _gpPrevButtons: [],
+            stats: {
+                shotsFired: 0,
+                shotsHit: 0,
+                damageDealt: 0,
+                crits: 0,
+                elementalCombos: 0,
+                perWeaponDamage: [0, 0, 0, 0, 0, 0, 0]
+            },
+
+            PERK_CATALOG: [
+                { id: "vampiric", name: "NANITE HÚT MÁU", tag: "SINH TỒN", color: "#f43f5e", desc: "Hồi +3 HP mỗi khi hạ gục quái vật." },
+                { id: "crit_optics", name: "QUANG HỌC CHÍ MẠNG", tag: "HỎA LỰC", color: "#fbbf24", desc: "+18% tỷ lệ Chí Mạng (x1.75 sát thương)." },
+                { id: "overclock", name: "ÉP XUNG NÒNG SÚNG", tag: "TỐC BẮN", color: "#38bdf8", desc: "Tăng +18% tốc độ bắn cho mọi loại vũ khí." },
+                { id: "chain_corpse", name: "XÁC NỔ DÂY CHUYỀN", tag: "DIỆN RỘNG", color: "#f97316", desc: "24% cơ hội quái chết phát nổ lan 110px." },
+                { id: "dash_mine", name: "MÌN PHẢN LỰC DASH", tag: "CHIẾN THUẬT", color: "#a855f7", desc: "Mỗi lần Lướt [SPACE] để lại mìn nổ 95 sát thương." },
+                { id: "cryo_rounds", name: "ĐẠN PHỦ HÀN BĂNG", tag: "KHỐNG CHẾ", color: "#67e8f9", desc: "Mọi viên đạn có 22% làm chậm quái (kích Sốc Nhiệt!)." },
+                { id: "nano_regen", name: "TÁI TẠO GIÁP NANO", tag: "PHÒNG THỦ", color: "#10b981", desc: "Tự động hồi +2 Giáp Nano mỗi 2 giây." },
+                { id: "heavy_caliber", name: "ĐẦU ĐẠN XUYÊN GIÁP", tag: "SÁT THƯƠNG", color: "#e879f9", desc: "Tăng +20% sát thương cơ bản mọi vũ khí." }
+            ],
+
+            ACHIEVEMENTS: [
+                { id: "first_blood", name: "KHAI HỎA CHIẾN DỊCH", desc: "Tiêu diệt quái vật đầu tiên." },
+                { id: "combo_15", name: "CƠN BÃO THÉP", desc: "Đạt chuỗi Combo hạ gục liên tiếp x15." },
+                { id: "elemental_5", name: "NHÀ GIẢ KIM CHIẾN TRƯỜNG", desc: "Kích hoạt 5 lần phản ứng Nguyên tố (Sốc Nhiệt / Điện-Axit)." },
+                { id: "map_5_clear", name: "CHINH PHỤC CITADEL", desc: "Hoàn thành ít nhất Bản đồ 5." },
+                { id: "map_10_clear", name: "HUYỀN THOẠI GENESIS", desc: "Phá đảo Bản đồ 10 và Tứ Đại Thủy Tổ." },
+                { id: "endless_10", name: "BẤT TỬ TRONG BÓNG TỐI", desc: "Vượt qua Đợt 10 trong chế độ Endless Survival." },
+                { id: "boss_rush_win", name: "SÁT THỦ THẬP TRÙM", desc: "Chinh phục toàn bộ 10 Trùm trong Boss Rush." },
+                { id: "perk_collector", name: "CHIẾN BINH ĐỘT BIẾN", desc: "Trang bị cùng lúc 3 Chip Cấy Ghép trong 1 trận." },
+                { id: "sharpshooter", name: "XẠ THỦ CHÍ MẠNG", desc: "Gây ra 30 phát bắn Chí Mạng trong 1 trận." },
+                { id: "alt_fire_master", name: "HỎA LỰC TỐI ĐA", desc: "Sử dụng kỹ năng bắn phụ Alt-Fire [V]." }
+            ],
+
+            unlockedAchievements: {},
+            records: { endlessBestWave: 0, bossRushBestSec: 0, totalLifetimeKills: 0 },
+
+            init() {
+                try {
+                    const rawAch = localStorage.getItem("xeno_v3_achievements");
+                    if (rawAch) this.unlockedAchievements = JSON.parse(rawAch) || {};
+                    const rawRec = localStorage.getItem("xeno_v3_records");
+                    if (rawRec) this.records = Object.assign(this.records, JSON.parse(rawRec) || {});
+                } catch (e) {}
+                this.updateCombatHUD();
+            },
+
+            saveMeta() {
+                try {
+                    localStorage.setItem("xeno_v3_achievements", JSON.stringify(this.unlockedAchievements));
+                    localStorage.setItem("xeno_v3_records", JSON.stringify(this.records));
+                } catch (e) {}
+            },
+
+            unlockAchievement(id) {
+                if (this.unlockedAchievements[id]) return;
+                const ach = this.ACHIEVEMENTS.find(a => a.id === id);
+                if (!ach) return;
+                this.unlockedAchievements[id] = Date.now();
+                this.saveMeta();
+                if (typeof sfx !== "undefined" && sfx && sfx.playPickup) sfx.playPickup("weapon");
+                showToast("HUY CHƯƠNG MỚI: " + ach.name, ach.desc);
+            },
+
+            onMatchReset(carryOver = false) {
+                this.comboCount = 0;
+                this.comboTimer = 0;
+                this.hitMarkerTimer = 0;
+                this.recoilKick = 0;
+                this.altFireCooldown = 0;
+                this.tacticalPings.length = 0;
+                this.dashMines.length = 0;
+                this.biomeZones.length = 0;
+                if (!carryOver) {
+                    this.activePerks = {};
+                    this.maxCombo = 0;
+                    this.stats = {
+                        shotsFired: 0,
+                        shotsHit: 0,
+                        damageDealt: 0,
+                        crits: 0,
+                        elementalCombos: 0,
+                        perWeaponDamage: [0, 0, 0, 0, 0, 0, 0]
+                    };
+                }
+                this.renderActivePerksPills();
+                this.updateCombatHUD();
+            },
+
+            hasPerk(id) {
+                return Boolean(this.activePerks && this.activePerks[id]);
+            },
+
+            getFireRateMult() {
+                let m = 1.0;
+                if (this.hasPerk("overclock")) m *= 0.82;
+                if (this.comboCount >= 10) m *= 0.90;
+                else if (this.comboCount >= 5) m *= 0.95;
+                return m;
+            },
+
+            onPlayerShoot(w) {
+                this.stats.shotsFired++;
+                this.recoilKick = Math.min(7, this.recoilKick + (w && w.id === 1 ? 5.2 : (w && w.id === 5 ? 6.0 : 2.2)));
+            },
+
+            triggerHitMarker(kind = "normal") {
+                this.hitMarkerTimer = kind === "kill" ? 13 : 9;
+                if (kind === "kill" || this.hitMarkerKind !== "kill") {
+                    this.hitMarkerKind = kind;
+                }
+                if (typeof sfx !== "undefined" && sfx && sfx.playHitMarker) {
+                    sfx.playHitMarker(kind);
+                }
+            },
+
+            processOutgoingDamage(e, dmg, bulletType) {
+                let out = dmg;
+                if (this.hasPerk("heavy_caliber")) out *= 1.20;
+                let critChance = 0.06 + (this.hasPerk("crit_optics") ? 0.18 : 0);
+                if (bulletType === "plasma") critChance += 0.12;
+                const isCrit = (bulletType !== "flame_dot" && bulletType !== "acid" && bulletType !== "elemental" && Math.random() < critChance);
+                if (isCrit) {
+                    out *= 1.75;
+                    this.stats.crits++;
+                    if (this.stats.crits >= 30) this.unlockAchievement("sharpshooter");
+                    if (Math.random() < 0.65) {
+                        addFloatingText(e.x, e.y - 20, `CRIT ${Math.round(out)}!`, "#fbbf24");
+                    }
+                }
+                return { dmg: out, isCrit };
+            },
+
+            recordDamageDealt(dmg, weaponIdx, isCrit) {
+                if (!Number.isFinite(dmg) || dmg <= 0) return;
+                this.stats.shotsHit++;
+                this.stats.damageDealt += dmg;
+                const wi = Math.max(0, Math.min(6, weaponIdx || 0));
+                this.stats.perWeaponDamage[wi] = (this.stats.perWeaponDamage[wi] || 0) + dmg;
+            },
+
+            triggerThermalShock(e) {
+                if (!e || !e.active) return;
+                e.chillTimer = 0;
+                e.burnTimer = 0;
+                this.stats.elementalCombos++;
+                if (this.stats.elementalCombos >= 5) this.unlockAchievement("elemental_5");
+                if (typeof sfx !== "undefined" && sfx && sfx.playElementalBoom) sfx.playElementalBoom();
+                shockwaveRings.push({ x: e.x, y: e.y, r: 10, maxR: 135, color: "#fb923c", alpha: 0.95 });
+                addFloatingText(e.x, e.y - 30, "SỐC NHIỆT! x1.5", "#fb923c");
+                const rad = 125;
+                const minC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x - rad) / ENEMY_GRID_CELL) | 0));
+                const maxC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x + rad) / ENEMY_GRID_CELL) | 0));
+                const minR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y - rad) / ENEMY_GRID_CELL) | 0));
+                const maxR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y + rad) / ENEMY_GRID_CELL) | 0));
+                for (let r = minR; r <= maxR; r++) {
+                    for (let c = minC; c <= maxC; c++) {
+                        let j = enemyGridHead[r * ENEMY_GRID_COLS + c];
+                        while (j !== -1) {
+                            const o = enemies[j];
+                            if (o.active && Math.hypot(o.x - e.x, o.y - e.y) <= rad) {
+                                damageEnemy(o, o.isBoss ? 55 : 95, 0, 0, "elemental");
+                            }
+                            j = enemyGridNext[j];
+                        }
+                    }
+                }
+            },
+
+            triggerElectroAcidChain(e) {
+                if (!e || !e.active) return;
+                this.stats.elementalCombos++;
+                if (this.stats.elementalCombos >= 5) this.unlockAchievement("elemental_5");
+                if (typeof sfx !== "undefined" && sfx && sfx.playElementalBoom) sfx.playElementalBoom();
+                addFloatingText(e.x, e.y - 28, "XUNG AXIT-ĐIỆN!", "#38bdf8");
+                const rad = 190;
+                let jumps = 0;
+                const minC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x - rad) / ENEMY_GRID_CELL) | 0));
+                const maxC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x + rad) / ENEMY_GRID_CELL) | 0));
+                const minR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y - rad) / ENEMY_GRID_CELL) | 0));
+                const maxR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y + rad) / ENEMY_GRID_CELL) | 0));
+                for (let r = minR; r <= maxR && jumps < 3; r++) {
+                    for (let c = minC; c <= maxC && jumps < 3; c++) {
+                        let j = enemyGridHead[r * ENEMY_GRID_COLS + c];
+                        while (j !== -1 && jumps < 3) {
+                            const o = enemies[j];
+                            if (o.active && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= rad) {
+                                jumps++;
+                                damageEnemy(o, o.isBoss ? 45 : 75, 0, 0, "elemental");
+                                for (let p = 0; p < 5; p++) {
+                                    const t = p / 5;
+                                    spawnParticle(e.x + (o.x - e.x) * t, e.y + (o.y - e.y) * t, 0, 0, "#38bdf8", 3.2, 12);
+                                }
+                            }
+                            j = enemyGridNext[j];
+                        }
+                    }
+                }
+            },
+
+            onEnemyKilled(e, wasBoss, isPlasma, killerId) {
+                this.unlockAchievement("first_blood");
+                this.records.totalLifetimeKills = (this.records.totalLifetimeKills || 0) + 1;
+
+                if (!isCoopActive() || killerId === "host") {
+                    this.comboCount++;
+                    this.comboTimer = 210;
+                    if (this.comboCount > this.maxCombo) this.maxCombo = this.comboCount;
+                    if (this.comboCount >= 15) this.unlockAchievement("combo_15");
+                    const comboTier = this.comboCount >= 20 ? 5 : (this.comboCount >= 12 ? 4 : (this.comboCount >= 7 ? 3 : (this.comboCount >= 3 ? 2 : 1)));
+                    if (comboTier >= 2) {
+                        const bonusCred = Math.max(1, Math.round((e.reward || 4) * (comboTier * 0.06)));
+                        player.credits += bonusCred;
+                        campaignTotalCreditsEarned += bonusCred;
+                    }
+                    if (this.hasPerk("vampiric") && !player.isDown && player.hp < player.maxHp) {
+                        player.hp = Math.min(player.maxHp, player.hp + 3);
+                    }
+                }
+
+                if (e.volatileExploder && !isCoopClient()) {
+                    shockwaveRings.push({ x: e.x, y: e.y, r: 8, maxR: 115, color: "#84cc16", alpha: 0.9 });
+                    if (typeof sfx !== "undefined" && sfx) sfx.playExplosion();
+                    if (typeof spawnNuclearAcidPool === "function") {
+                        spawnNuclearAcidPool(e.x, e.y, 72, 240);
+                    }
+                    const rad = 110;
+                    const minC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x - rad) / ENEMY_GRID_CELL) | 0));
+                    const maxC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x + rad) / ENEMY_GRID_CELL) | 0));
+                    const minR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y - rad) / ENEMY_GRID_CELL) | 0));
+                    const maxR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y + rad) / ENEMY_GRID_CELL) | 0));
+                    for (let r = minR; r <= maxR; r++) {
+                        for (let c = minC; c <= maxC; c++) {
+                            let j = enemyGridHead[r * ENEMY_GRID_COLS + c];
+                            while (j !== -1) {
+                                const o = enemies[j];
+                                if (o.active && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= rad) {
+                                    damageEnemy(o, 65, 0, 0, "elemental");
+                                }
+                                j = enemyGridNext[j];
+                            }
+                        }
+                    }
+                }
+
+                if (this.hasPerk("chain_corpse") && !wasBoss && !isCoopClient() && Math.random() < 0.24) {
+                    shockwaveRings.push({ x: e.x, y: e.y, r: 8, maxR: 110, color: "#f97316", alpha: 0.85 });
+                    const rad = 108;
+                    const minC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x - rad) / ENEMY_GRID_CELL) | 0));
+                    const maxC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((e.x + rad) / ENEMY_GRID_CELL) | 0));
+                    const minR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y - rad) / ENEMY_GRID_CELL) | 0));
+                    const maxR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((e.y + rad) / ENEMY_GRID_CELL) | 0));
+                    for (let r = minR; r <= maxR; r++) {
+                        for (let c = minC; c <= maxC; c++) {
+                            let j = enemyGridHead[r * ENEMY_GRID_COLS + c];
+                            while (j !== -1) {
+                                const o = enemies[j];
+                                if (o.active && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= rad) {
+                                    damageEnemy(o, 55, 0, 0, "elemental");
+                                }
+                                j = enemyGridNext[j];
+                            }
+                        }
+                    }
+                }
+            },
+
+            onPlayerDash() {
+                if (this.hasPerk("dash_mine") && !isCoopClient()) {
+                    this.dashMines.push({ x: player.x, y: player.y, timer: 420, armed: 20 });
+                    addFloatingText(player.x, player.y - 16, "ĐÃ THẢ MÌN DASH!", "#c084fc");
+                }
+            },
+
+            triggerWeaponAltFire() {
+                if (isPaused || isGameOver || isMapWon || player.isDown) return;
+                if (this.altFireCooldown > 0) {
+                    if (typeof sfx !== "undefined" && sfx && sfx.playError) sfx.playError();
+                    return;
+                }
+                const w = WEAPON_DATA[player.currentWeapon];
+                if (!w) return;
+                this.unlockAchievement("alt_fire_master");
+                const ang = player.angle;
+                const mx = player.x + Math.cos(ang) * 28;
+                const my = player.y + Math.sin(ang) * 28;
+                const mult = player.damageMultiplier * (player.overdriveBuffTimer > 0 ? 2.0 : 1.0);
+
+                if (w.id === 0) {
+                    this.altFireMaxCooldown = 160;
+                    for (let k = -1.5; k <= 1.5; k += 1) {
+                        spawnBullet(mx, my, ang + k * 0.035, { speed: 25, damage: 28 * mult, color: "#fde047", size: 4.0, type: "bullet", knockback: 4.5, pierce: 1 }, false);
+                    }
+                    addFloatingText(player.x, player.y - 26, "ALT-FIRE: TỨ LIÊN XẠ!", "#fde047");
+                } else if (w.id === 1) {
+                    this.altFireMaxCooldown = 200;
+                    spawnBullet(mx, my, ang, { speed: 28, damage: 155 * mult, color: "#fb923c", size: 7.5, type: "plasma", knockback: 14, pierce: 3 }, false);
+                    addFloatingText(player.x, player.y - 26, "ALT-FIRE: ĐẠN SLUG XUYÊN GIÁP!", "#fb923c");
+                } else if (w.id === 2) {
+                    this.altFireMaxCooldown = 240;
+                    for (let k = -5; k <= 5; k++) {
+                        spawnBullet(mx, my, ang + k * 0.075, { speed: 24, damage: 24 * mult, color: "#fde047", size: 3.6, type: "bullet", knockback: 5.0 }, false);
+                    }
+                    addFloatingText(player.x, player.y - 26, "ALT-FIRE: QUẠT ĐẠN ÁP CHẾ!", "#fde047");
+                } else if (w.id === 3) {
+                    this.altFireMaxCooldown = 240;
+                    const tx = player.x + Math.cos(ang) * 190;
+                    const ty = player.y + Math.sin(ang) * 190;
+                    spawnFirePatch(tx, ty, 78, 360, true);
+                    shockwaveRings.push({ x: tx, y: ty, r: 10, maxR: 110, color: "#f97316", alpha: 0.95 });
+                    addFloatingText(tx, ty - 24, "ALT-FIRE: BOM NAPALM!", "#f97316");
+                } else if (w.id === 4) {
+                    this.altFireMaxCooldown = 260;
+                    const tx = player.x + Math.cos(ang) * 210;
+                    const ty = player.y + Math.sin(ang) * 210;
+                    shockwaveRings.push({ x: tx, y: ty, r: 10, maxR: 165, color: "#38bdf8", alpha: 0.95 });
+                    for (let i = 0; i < MAX_ENEMIES; i++) {
+                        const e = enemies[i];
+                        if (e.active && Math.hypot(e.x - tx, e.y - ty) <= 165) {
+                            e.chillTimer = Math.max(e.chillTimer || 0, e.isBoss ? 90 : 260);
+                            damageEnemy(e, 45 * mult, 0, 0, "cryo");
+                        }
+                    }
+                    addFloatingText(tx, ty - 24, "ALT-FIRE: CẦU BĂNG NOVA!", "#38bdf8");
+                } else if (w.id === 5) {
+                    this.altFireMaxCooldown = 290;
+                    spawnBullet(mx, my, ang, { speed: 32, damage: 290 * mult, color: "#c084fc", size: 11.5, type: "plasma", knockback: 18, pierce: 6 }, false);
+                    addFloatingText(player.x, player.y - 26, "ALT-FIRE: SIÊU XUNG GAUSS!", "#c084fc");
+                } else {
+                    this.altFireMaxCooldown = 270;
+                    shockwaveRings.push({ x: player.x, y: player.y, r: 12, maxR: 230, color: "#00f5d4", alpha: 0.95 });
+                    for (let i = 0; i < MAX_ENEMIES; i++) {
+                        const e = enemies[i];
+                        if (!e.active) continue;
+                        const d = Math.hypot(e.x - player.x, e.y - player.y);
+                        if (d <= 230 && d > 1) {
+                            damageEnemy(e, 110 * mult, ((e.x - player.x) / d) * 22, ((e.y - player.y) / d) * 22, "laser");
+                        }
+                    }
+                    addFloatingText(player.x, player.y - 26, "ALT-FIRE: XUNG EMP 360°!", "#00f5d4");
+                }
+
+                this.altFireCooldown = this.altFireMaxCooldown;
+                this.recoilKick = 6.5;
+                if (typeof sfx !== "undefined" && sfx) sfx.playShoot(w.type, w.id);
+                if (typeof navigator !== "undefined" && navigator.vibrate) {
+                    try { navigator.vibrate(25); } catch (e) {}
+                }
+            },
+
+            cycleTurretType() {
+                const order = ["standard", "cryo", "support"];
+                const names = { standard: "LIÊN THANH", cryo: "BĂNG CRYO", support: "TRỤ HỖ TRỢ" };
+                const idx = order.indexOf(this.turretType);
+                this.turretType = order[(idx + 1) % order.length];
+                setText("v3TurretTypeLabel", names[this.turretType]);
+                if (typeof sfx !== "undefined" && sfx && sfx.playClick) sfx.playClick();
+                addFloatingText(player.x, player.y - 28, "CHẾ ĐỘ THÁP PHÁO: " + names[this.turretType], "#fbbf24");
+            },
+
+            dropTacticalPing(wx, wy, label = "TẬP TRUNG ĐÂY!") {
+                const px = Number.isFinite(wx) ? wx : player.x;
+                const py = Number.isFinite(wy) ? wy : player.y;
+                this.tacticalPings.push({ x: px, y: py, label, color: "#38bdf8", timer: 240, maxTimer: 240 });
+                if (typeof sfx !== "undefined" && sfx && sfx.playTacticalPing) sfx.playTacticalPing(px, py);
+                if (isCoopActive() && window.XENO_COOP && window.XENO_COOP.connected) {
+                    window.XENO_COOP.sendPacket({ t: "TACTICAL_PING", x: Math.round(px), y: Math.round(py), label, color: "#fbbf24" });
+                }
+            },
+
+            receiveRemotePing(x, y, label, color) {
+                this.tacticalPings.push({ x, y, label, color: color || "#fbbf24", timer: 240, maxTimer: 240 });
+                if (typeof sfx !== "undefined" && sfx && sfx.playTacticalPing) sfx.playTacticalPing(x, y);
+            },
+
+            openPerkSelection() {
+                const available = this.PERK_CATALOG.filter(p => !this.activePerks[p.id]);
+                if (available.length === 0) return;
+                const shuffled = available.slice().sort(() => Math.random() - 0.5);
+                this.pendingPerkChoices = shuffled.slice(0, 3);
+                const grid = byId("perkCardsGrid");
+                const modal = byId("perkSelectModal");
+                if (!grid || !modal) return;
+
+                grid.innerHTML = this.pendingPerkChoices.map((p, idx) => `
+                    <button type="button" onclick="window.XENO_V3.pickPerkByIndex(${idx})"
+                            class="p-3.5 bg-slate-950/95 hover:bg-slate-900 border border-cyan-500/40 hover:border-cyan-300 text-left flex flex-col gap-2 transition cursor-pointer shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase border" style="color:${p.color};border-color:${p.color}66;background:${p.color}1a;">${p.tag}</span>
+                            <span class="text-[10px] text-cyan-300 font-black">[${idx + 1}]</span>
+                        </div>
+                        <div class="text-xs font-black text-white uppercase tracking-wide">${p.name}</div>
+                        <div class="text-[11px] text-slate-300 leading-snug">${p.desc}</div>
+                    </button>
+                `).join("");
+
+                this.perkModalOpen = true;
+                isPaused = true;
+                mouse.down = false;
+                modal.classList.remove("hidden");
+                modal.style.display = "flex";
+            },
+
+            pickPerkByIndex(idx) {
+                const chosen = this.pendingPerkChoices[idx];
+                if (!chosen) return;
+                this.activePerks[chosen.id] = chosen;
+                this.closePerkModal();
+                if (typeof sfx !== "undefined" && sfx && sfx.playBuy) sfx.playBuy();
+                addFloatingText(player.x, player.y - 34, "CHIP MỚI: " + chosen.name, chosen.color);
+                showToast("ĐÃ CẤY GHÉP: " + chosen.name, chosen.desc);
+                this.renderActivePerksPills();
+                if (Object.keys(this.activePerks).length >= 3) this.unlockAchievement("perk_collector");
+            },
+
+            closePerkModal() {
+                this.perkModalOpen = false;
+                const modal = byId("perkSelectModal");
+                if (modal) { modal.classList.add("hidden"); modal.style.display = "none"; }
+                if (typeof resumeGame === "function") resumeGame();
+            },
+
+            renderActivePerksPills() {
+                const row = byId("v3ActivePerksRow");
+                if (!row) return;
+                const list = Object.values(this.activePerks);
+                row.innerHTML = list.map(p => `<span class="px-1.5 py-0.5 bg-slate-950/90 border text-[8px] font-black uppercase" style="color:${p.color};border-color:${p.color}66;">${p.name}</span>`).join("");
+            },
+
+            startEndlessMode() {
+                window.gameMode = "endless";
+                const mainModal = byId("mainSettingsModal");
+                if (mainModal) { mainModal.classList.add("hidden"); mainModal.style.display = "none"; }
+                isPaused = false;
+                initCampaign(false, false, false);
+                player.credits = Math.max(player.credits, 550);
+                showToast("SINH TỒN VÔ TẬN // ENDLESS HORDE", "Sóng quái vô hạn • Trùm xuất hiện mỗi 5 đợt • Chọn Chip Perk mỗi 2 đợt!");
+            },
+
+            recordEndlessWave(w) {
+                if (w > (this.records.endlessBestWave || 0)) {
+                    this.records.endlessBestWave = w;
+                    this.saveMeta();
+                }
+                if (w >= 10) this.unlockAchievement("endless_10");
+            },
+
+            startBossRushMode() {
+                window.gameMode = "boss_rush";
+                this.bossRushStage = 1;
+                this.bossRushStartMs = performance.now();
+                window.currentMapId = 1;
+                const mainModal = byId("mainSettingsModal");
+                if (mainModal) { mainModal.classList.add("hidden"); mainModal.style.display = "none"; }
+                isPaused = false;
+                initCampaign(false, false, false);
+                WEAPON_DATA.forEach(w => { w.unlocked = true; if (w.maxAmmo !== Infinity) w.ammo = w.maxAmmo; });
+                player.maxHp = 220; player.hp = 220; player.maxArmor = 180; player.armor = 180;
+                player.credits = 1500; player.droneCount = 2;
+                updateWeaponDockHUD();
+                updateTopLeftHUD();
+                this.spawnCurrentBossRushStage();
+            },
+
+            spawnCurrentBossRushStage() {
+                window.currentMapId = this.bossRushStage;
+                bossSpawned = false;
+                activeBosses = [];
+                if (typeof loadBossAssetForMap === "function") loadBossAssetForMap(this.bossRushStage);
+                if (typeof ensureBossCacheEntry === "function") ensureBossCacheEntry(this.bossRushStage);
+                spawnBossSquad();
+                const cfg = getCurrentMapConfig();
+                showToast(`BOSS RUSH [${this.bossRushStage}/10]: ${cfg.bossTitle}`, "Tiêu diệt Trùm để sang ải tiếp theo — Đã mở sẵn toàn bộ 7 vũ khí!");
+            },
+
+            advanceBossRushStage() {
+                if (this.bossRushStage >= 10) {
+                    const sec = Math.max(1, Math.round((performance.now() - this.bossRushStartMs) / 1000));
+                    if (!this.records.bossRushBestSec || sec < this.records.bossRushBestSec) {
+                        this.records.bossRushBestSec = sec;
+                        this.saveMeta();
+                    }
+                    this.unlockAchievement("boss_rush_win");
+                    showToast("HOÀN THÀNH BOSS RUSH 10/10!", `Kỷ lục thời gian: ${sec} giây! Bạn là Huyền Thoại Xeno!`);
+                    triggerMapVictory();
+                    return;
+                }
+                this.bossRushStage++;
+                player.hp = Math.min(player.maxHp, player.hp + 90);
+                player.armor = Math.min(player.maxArmor, player.armor + 90);
+                WEAPON_DATA.forEach(w => { if (w.maxAmmo !== Infinity) w.ammo = Math.min(w.maxAmmo, w.ammo + Math.round(w.maxAmmo * 0.45)); });
+                updateWeaponDockHUD();
+                updateTopLeftHUD();
+                addFloatingText(player.x, player.y - 34, `VƯỢT ẢI ${this.bossRushStage - 1}/10 • HỒI +90 HP/GIÁP & ĐẠN!`, "#34d399");
+                setTimeout(() => {
+                    if (window.gameMode === "boss_rush" && !isGameOver) {
+                        this.spawnCurrentBossRushStage();
+                    }
+                }, 1600);
+            },
+
+            tickBiomeHazards() {
+                if (window.gameMode === "pvp_gungame" || window.gameMode === "bomb_defusal") return;
+                const mId = window.currentMapId || 1;
+                if (mId !== 3 && mId !== 4 && mId !== 6 && mId !== 9) return;
+                this.biomeHazardTimer++;
+                if (this.biomeHazardTimer >= 480) {
+                    this.biomeHazardTimer = 0;
+                    const ang = Math.random() * Math.PI * 2;
+                    const dist = 160 + Math.random() * 220;
+                    const hx = Math.max(120, Math.min(WORLD_W - 120, player.x + Math.cos(ang) * dist));
+                    const hy = Math.max(120, Math.min(WORLD_H - 120, player.y + Math.sin(ang) * dist));
+                    this.biomeZones.push({
+                        x: hx, y: hy, r: mId === 6 ? 190 : 125,
+                        kind: mId === 3 ? "cryo_gust" : (mId === 4 ? "magma_vent" : (mId === 6 ? "gravity_well" : "chrono_rift")),
+                        life: 240, maxLife: 240
+                    });
+                }
+                for (let i = this.biomeZones.length - 1; i >= 0; i--) {
+                    const bz = this.biomeZones[i];
+                    bz.life--;
+                    if (bz.life <= 0) {
+                        const last = this.biomeZones.pop();
+                        if (i < this.biomeZones.length) this.biomeZones[i] = last;
+                        continue;
+                    }
+                    const d = Math.hypot(player.x - bz.x, player.y - bz.y);
+                    if (d < bz.r && !player.isDown && player.dashActiveTimer <= 0) {
+                        if (bz.kind === "gravity_well" && d > 12) {
+                            player.x += ((bz.x - player.x) / d) * 1.45;
+                            player.y += ((bz.y - player.y) / d) * 1.45;
+                            resolveWallSliding(player);
+                        } else if (bz.kind === "magma_vent" && bz.life < 160 && frameCounter % 30 === 0) {
+                            damagePlayer(6);
+                        }
+                    }
+                }
+            },
+
+            pollGamepad() {
+                if (typeof navigator === "undefined" || typeof navigator.getGamepads !== "function") return;
+                if (isPaused || isGameOver || isMapWon || isAnyBlockingModalOpen()) return;
+                const pads = navigator.getGamepads();
+                const gp = pads && (pads[0] || pads[1]);
+                if (!gp) return;
+
+                const lx = Math.abs(gp.axes[0] || 0) > 0.18 ? gp.axes[0] : 0;
+                const ly = Math.abs(gp.axes[1] || 0) > 0.18 ? gp.axes[1] : 0;
+                if (lx !== 0 || ly !== 0) {
+                    const spd = player.baseSpeed * (player.speedBuffTimer > 0 ? 1.5 : 1.0);
+                    player.x += lx * spd;
+                    player.y += ly * spd;
+                    player.moveAngle = Math.atan2(ly, lx);
+                    player.walkCycle += 0.24;
+                    resolveWallSliding(player);
+                }
+
+                const rx = gp.axes[2] || 0;
+                const ry = gp.axes[3] || 0;
+                if (Math.hypot(rx, ry) > 0.24) {
+                    player.angle = Math.atan2(ry, rx);
+                    mouse.worldX = player.x + Math.cos(player.angle) * 320;
+                    mouse.worldY = player.y + Math.sin(player.angle) * 320;
+                    mouse.screenX = mouse.worldX - camera.x;
+                    mouse.screenY = mouse.worldY - camera.y;
+                }
+
+                const btnPressed = (idx) => Boolean(gp.buttons[idx] && gp.buttons[idx].pressed);
+                const btnJustPressed = (idx) => btnPressed(idx) && !this._gpPrevButtons[idx];
+
+                if (btnPressed(7)) fireCurrentWeapon();
+                if (btnJustPressed(6)) this.triggerWeaponAltFire();
+                if (btnJustPressed(0)) triggerPlayerDash();
+                if (btnJustPressed(2)) triggerInteractionKeyE();
+                if (btnJustPressed(3)) deployAutoTurret(false);
+                if (btnJustPressed(5)) cycleNextWeapon();
+                if (btnJustPressed(4)) this.dropTacticalPing(player.x, player.y);
+                if (btnJustPressed(9)) togglePauseMenu();
+
+                for (let i = 0; i < gp.buttons.length; i++) {
+                    this._gpPrevButtons[i] = btnPressed(i);
+                }
+            },
+
+            tick(dt) {
+                if (this.hitMarkerTimer > 0) this.hitMarkerTimer--;
+                if (this.recoilKick > 0) this.recoilKick = Math.max(0, this.recoilKick * 0.78 - 0.05);
+                if (this.altFireCooldown > 0) this.altFireCooldown--;
+                if (this.comboTimer > 0) {
+                    this.comboTimer--;
+                    if (this.comboTimer <= 0) this.comboCount = 0;
+                }
+
+                if (this.hasPerk("nano_regen") && frameCounter % 120 === 0 && !player.isDown && player.armor < player.maxArmor) {
+                    player.armor = Math.min(player.maxArmor, player.armor + 2);
+                    updateTopLeftHUD();
+                }
+
+                if (!isCoopClient() && frameCounter % 30 === 0) {
+                    for (let i = 0; i < MAX_ENEMIES; i++) {
+                        const wv = enemies[i];
+                        if (!wv.active || !wv.shieldWeaver) continue;
+                        wv.weaverCooldown = (wv.weaverCooldown || 150) - 30;
+                        if (wv.weaverCooldown <= 0) {
+                            wv.weaverCooldown = 180;
+                            let shielded = 0;
+                            const rad = 220;
+                            const minC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((wv.x - rad) / ENEMY_GRID_CELL) | 0));
+                            const maxC = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, ((wv.x + rad) / ENEMY_GRID_CELL) | 0));
+                            const minR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((wv.y - rad) / ENEMY_GRID_CELL) | 0));
+                            const maxR = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, ((wv.y + rad) / ENEMY_GRID_CELL) | 0));
+                            for (let r = minR; r <= maxR && shielded < 3; r++) {
+                                for (let c = minC; c <= maxC && shielded < 3; c++) {
+                                    let j = enemyGridHead[r * ENEMY_GRID_COLS + c];
+                                    while (j !== -1 && shielded < 3) {
+                                        const ally = enemies[j];
+                                        if (ally.active && !ally.isBoss && ally !== wv && (ally.aegisShield || 0) < 35 && Math.hypot(ally.x - wv.x, ally.y - wv.y) <= rad) {
+                                            ally.aegisShield = 45;
+                                            shielded++;
+                                        }
+                                        j = enemyGridNext[j];
+                                    }
+                                }
+                            }
+                            if (shielded > 0) {
+                                shockwaveRings.push({ x: wv.x, y: wv.y, r: 10, maxR: 150, color: "#06b6d4", alpha: 0.7 });
+                            }
+                        }
+                    }
+                }
+
+                for (let i = this.dashMines.length - 1; i >= 0; i--) {
+                    const m = this.dashMines[i];
+                    m.timer--;
+                    if (m.armed > 0) { m.armed--; continue; }
+                    let triggered = (m.timer <= 0);
+                    if (!triggered && frameCounter % 3 === 0) {
+                        const col = Math.max(0, Math.min(ENEMY_GRID_COLS - 1, (m.x / ENEMY_GRID_CELL) | 0));
+                        const row = Math.max(0, Math.min(ENEMY_GRID_ROWS - 1, (m.y / ENEMY_GRID_CELL) | 0));
+                        let j = enemyGridHead[row * ENEMY_GRID_COLS + col];
+                        while (j !== -1) {
+                            const e = enemies[j];
+                            if (e.active && Math.hypot(e.x - m.x, e.y - m.y) < 55) { triggered = true; break; }
+                            j = enemyGridNext[j];
+                        }
+                    }
+                    if (triggered) {
+                        shockwaveRings.push({ x: m.x, y: m.y, r: 8, maxR: 130, color: "#c084fc", alpha: 0.95 });
+                        if (typeof sfx !== "undefined" && sfx) sfx.playExplosion();
+                        for (let ei = 0; ei < MAX_ENEMIES; ei++) {
+                            const e = enemies[ei];
+                            if (e.active && Math.hypot(e.x - m.x, e.y - m.y) <= 130) {
+                                damageEnemy(e, 95, 0, 0, "elemental");
+                            }
+                        }
+                        const last = this.dashMines.pop();
+                        if (i < this.dashMines.length) this.dashMines[i] = last;
+                    }
+                }
+
+                for (let i = this.tacticalPings.length - 1; i >= 0; i--) {
+                    this.tacticalPings[i].timer--;
+                    if (this.tacticalPings[i].timer <= 0) {
+                        const last = this.tacticalPings.pop();
+                        if (i < this.tacticalPings.length) this.tacticalPings[i] = last;
+                    }
+                }
+
+                this.tickBiomeHazards();
+                this.pollGamepad();
+
+                if (frameCounter % 10 === 0) {
+                    this.updateCombatHUD();
+                    if (typeof sfx !== "undefined" && sfx && sfx.updateAdaptiveBgmTension) {
+                        sfx.updateAdaptiveBgmTension((player.hp || 1) / Math.max(1, player.maxHp || 100), countAliveBosses() > 0);
+                    }
+                }
+            },
+
+            updateCombatHUD() {
+                const comboEl = byId("v3ComboBadge");
+                if (comboEl) {
+                    if (this.comboCount >= 2) {
+                        const tier = this.comboCount >= 20 ? 5 : (this.comboCount >= 12 ? 4 : (this.comboCount >= 7 ? 3 : 2));
+                        comboEl.textContent = `COMBO x${this.comboCount} • +${tier * 6}% TIỀN`;
+                        comboEl.classList.remove("hidden");
+                    } else {
+                        comboEl.classList.add("hidden");
+                    }
+                }
+                const altEl = byId("v3AltFireStatus");
+                if (altEl) {
+                    if (this.altFireCooldown > 0) {
+                        altEl.textContent = (this.altFireCooldown / 60).toFixed(1) + "s";
+                        altEl.className = "text-amber-400 font-bold";
+                    } else {
+                        altEl.textContent = "SẴN";
+                        altEl.className = "text-emerald-400 font-black";
+                    }
+                }
+            },
+
+            renderWorldOverlays(camX, camY) {
+                const now = performance.now();
+                for (let i = 0; i < this.biomeZones.length; i++) {
+                    const bz = this.biomeZones[i];
+                    if (bz.x + bz.r < camX || bz.x - bz.r > camX + VIEW_W || bz.y + bz.r < camY || bz.y - bz.r > camY + VIEW_H) continue;
+                    const col = bz.kind === "cryo_gust" ? "#38bdf8" : (bz.kind === "magma_vent" ? "#f97316" : (bz.kind === "gravity_well" ? "#a855f7" : "#eab308"));
+                    const pulse = 0.75 + 0.25 * Math.sin(now * 0.01);
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(0.45, (bz.life / 40) * 0.35);
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([10, 8]);
+                    ctx.beginPath();
+                    safeArc(ctx, bz.x, bz.y, bz.r * pulse);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = col;
+                    ctx.globalAlpha = 0.09;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                for (let i = 0; i < this.dashMines.length; i++) {
+                    const m = this.dashMines[i];
+                    ctx.save();
+                    ctx.fillStyle = "#c084fc";
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    safeArc(ctx, m.x, m.y, 7 + Math.sin(now * 0.02) * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                for (let i = 0; i < this.tacticalPings.length; i++) {
+                    const pg = this.tacticalPings[i];
+                    const ratio = 1 - pg.timer / pg.maxTimer;
+                    const ringR = 14 + ((now * 0.06) % 36);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0.15, 1 - ratio);
+                    ctx.strokeStyle = pg.color || "#38bdf8";
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    safeArc(ctx, pg.x, pg.y, ringR);
+                    ctx.stroke();
+                    ctx.fillStyle = pg.color || "#38bdf8";
+                    ctx.beginPath();
+                    safeArc(ctx, pg.x, pg.y, 5);
+                    ctx.fill();
+                    ctx.font = "900 10px 'JetBrains Mono', monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(pg.label, pg.x, pg.y - 20);
+                    ctx.restore();
+                }
+            },
+
+            renderPostMatchAnalytics(targetId, isVictory) {
+                if (isVictory) {
+                    if ((window.currentMapId || 1) >= 5) this.unlockAchievement("map_5_clear");
+                    if ((window.currentMapId || 1) >= 10) this.unlockAchievement("map_10_clear");
+                }
+                const el = byId(targetId);
+                if (!el) return;
+                const acc = this.stats.shotsFired > 0
+                    ? Math.min(100, Math.round((this.stats.shotsHit / this.stats.shotsFired) * 100))
+                    : 0;
+                let topWIdx = 0, topWDmg = 0;
+                for (let i = 0; i < this.stats.perWeaponDamage.length; i++) {
+                    if (this.stats.perWeaponDamage[i] > topWDmg) {
+                        topWDmg = this.stats.perWeaponDamage[i];
+                        topWIdx = i;
+                    }
+                }
+                const topWName = (WEAPON_DATA[topWIdx] && WEAPON_DATA[topWIdx].shortName) || "MK23";
+                el.innerHTML = `CHÍNH XÁC: <b class="text-cyan-300">${acc}%</b> • TỔNG DMG: <b class="text-amber-300">${Math.round(this.stats.damageDealt).toLocaleString("vi-VN")}</b> • MAX COMBO: <b class="text-rose-300">x${this.maxCombo}</b> • NGUYÊN TỐ: <b class="text-emerald-300">${this.stats.elementalCombos}</b> • MVP SÚNG: <b class="text-white">${topWName}</b>`;
+                el.classList.remove("hidden");
+            },
+
+            openAchievementsModal() {
+                const modal = byId("achievementsModal");
+                const grid = byId("achievementsGrid");
+                const recBar = byId("achievementsRecordsBar");
+                if (!modal || !grid) return;
+                const unlockedCount = Object.keys(this.unlockedAchievements).length;
+                if (recBar) {
+                    recBar.innerHTML = `
+                        <div><div class="text-slate-400">HUY CHƯƠNG</div><div class="text-emerald-300 font-black text-xs">${unlockedCount}/${this.ACHIEVEMENTS.length}</div></div>
+                        <div><div class="text-slate-400">ENDLESS TỐT NHẤT</div><div class="text-purple-300 font-black text-xs">WAVE ${this.records.endlessBestWave || 0}</div></div>
+                        <div><div class="text-slate-400">BOSS RUSH PB</div><div class="text-rose-300 font-black text-xs">${this.records.bossRushBestSec ? this.records.bossRushBestSec + "s" : "--"}</div></div>
+                        <div><div class="text-slate-400">TỔNG DIỆT QUÁI</div><div class="text-amber-300 font-black text-xs">${(this.records.totalLifetimeKills || 0).toLocaleString("vi-VN")}</div></div>
+                    `;
+                }
+                grid.innerHTML = this.ACHIEVEMENTS.map(a => {
+                    const done = Boolean(this.unlockedAchievements[a.id]);
+                    return `
+                        <div class="p-2.5 border ${done ? "bg-emerald-950/40 border-emerald-400/60" : "bg-slate-950/70 border-slate-800 opacity-65"}">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black ${done ? "text-emerald-300" : "text-slate-400"}">${a.name}</span>
+                                <span class="text-[9px] font-black px-1.5 py-0.5 ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-500"}">${done ? "ĐÃ MỞ" : "CHƯA MỞ"}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-300 mt-1">${a.desc}</div>
+                        </div>
+                    `;
+                }).join("");
+                modal.classList.remove("hidden");
+                modal.style.display = "flex";
+            },
+
+            closeAchievementsModal() {
+                const modal = byId("achievementsModal");
+                if (modal) { modal.classList.add("hidden"); modal.style.display = "none"; }
+            }
+        };
+        window.XENO_V3 = XENO_V3;
+
         function bootGameEngine() {
             if (window._hasBootedEngine) return;
             window._hasBootedEngine = true;
+            try { XENO_V3.init(); } catch (e) {}
             try { checkOrientationAndPrompt(); } catch (e) {}
             try { resizeCanvas(); } catch (e) { console.error("resizeCanvas error:", e); }
             try { initTouchControls(); } catch (e) { console.error("initTouchControls error:", e); }

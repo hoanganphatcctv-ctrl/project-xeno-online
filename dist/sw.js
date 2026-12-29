@@ -1,5 +1,6 @@
-﻿// Project Xeno: Reloaded - PWA Service Worker v2.1.0
-const CACHE_NAME = 'project-xeno-v3.0-20261109165023';
+﻿// Project Xeno: Reloaded - PWA Service Worker v3.0 (Offline-First Media + Network-First Shell)
+const CACHE_NAME = 'project-xeno-v3.0-20261230015702';
+const MEDIA_CACHE_NAME = 'project-xeno-media-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -19,7 +20,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // Use individual caching so single asset 404 does not fail install
       await Promise.allSettled(
         STATIC_ASSETS.map(async (asset) => {
           try {
@@ -27,9 +27,7 @@ self.addEventListener('install', (event) => {
             if (res && res.ok) {
               await cache.put(asset, res);
             }
-          } catch (e) {
-            // Non-blocking prefetch
-          }
+          } catch (e) {}
         })
       );
     })
@@ -41,7 +39,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== MEDIA_CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -50,19 +48,47 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first strategy with robust cache fallback
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
 
-  // Don't intercept API, WebSocket, or cross-origin CDNs (PeerJS, Tailwind, etc.)
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
     url.hostname !== self.location.hostname
   ) {
+    return;
+  }
+
+  const isMediaAsset = (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/audio/') ||
+    url.pathname.startsWith('/map/')
+  );
+
+  if (isMediaAsset) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) {
+          fetch(req).then((fresh) => {
+            if (fresh && fresh.status === 200) cache.put(req, fresh.clone()).catch(() => {});
+          }).catch(() => {});
+          return cached;
+        }
+        try {
+          const fresh = await fetch(req);
+          if (fresh && fresh.status === 200) {
+            cache.put(req, fresh.clone()).catch(() => {});
+          }
+          return fresh;
+        } catch (err) {
+          return new Response('', { status: 404 });
+        }
+      })
+    );
     return;
   }
 
@@ -78,22 +104,16 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(async () => {
-        // Try matching request with ignoreSearch: true
         const cachedResponse = await caches.match(req, { ignoreSearch: true });
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+        if (cachedResponse) return cachedResponse;
 
-        // If navigation request (cold launch from PWA icon), fallback to cached index.html or root
         if (req.mode === 'navigate') {
           const cachedIndex =
             (await caches.match('/index.html', { ignoreSearch: true })) ||
             (await caches.match('/', { ignoreSearch: true })) ||
             (await caches.match('/?source=pwa', { ignoreSearch: true })) ||
             (await caches.match('./index.html', { ignoreSearch: true }));
-          if (cachedIndex) {
-            return cachedIndex;
-          }
+          if (cachedIndex) return cachedIndex;
         }
 
         return new Response('Network error occurred', {
