@@ -1,5 +1,5 @@
 ﻿// Project Xeno: Reloaded - PWA Service Worker v3.1 (100% Offline-First Native App Edition)
-const CACHE_NAME = 'project-xeno-v3.1-20261230034315';
+const CACHE_NAME = 'project-xeno-v3.1-20261230040013';
 const MEDIA_CACHE_NAME = 'project-xeno-media-v3';
 const STATIC_ASSETS = [
   '/',

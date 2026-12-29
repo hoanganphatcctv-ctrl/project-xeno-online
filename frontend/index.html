@@ -14092,7 +14092,9 @@
             if (sz !== null) savedInitialZoom = Math.max(70, Math.min(150, parseInt(sz, 10) || 100));
         } catch (e) {}
         window.screenZoomScale = savedInitialZoom / 100;
-        window.nativeAutoFovScale = Math.min(1.0, _initVp.h / 720);
+        const _initIsMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(navigator.userAgent || "") || (_initVp.w <= 1024 && ("ontouchstart" in window || navigator.maxTouchPoints > 0));
+        const _initTargetFovH = _initIsMobile ? 620 : 720;
+        window.nativeAutoFovScale = Math.min(1.0, _initVp.h / _initTargetFovH);
         const _initEffFov = Math.max(0.25, window.nativeAutoFovScale * window.screenZoomScale);
 
         let VIEW_W = Math.max(320, Math.round(_initVp.w / _initEffFov));
@@ -33033,9 +33035,10 @@
 
             // 2. Nón quét chùm đèn pin chiến thuật (Tích hợp 2D Raycasted Shadows có cache chắn bởi tường & cửa trượt!)
             if (!isDown) {
+                const isMobileLightFast = (typeof isMobileDeviceDetected === "function" && isMobileDeviceDetected());
                 const useRayShadows = Boolean(
                     window.dynamicFlashlightShadows &&
-                    (window.gameMode === "pvp_gungame" || window.gameMode === "bomb_defusal" || (window.webglPostProcessor && window.webglPostProcessor.graphicsTier >= 1))
+                    (window.gameMode === "pvp_gungame" || window.gameMode === "bomb_defusal" || (!isMobileLightFast && window.webglPostProcessor && window.webglPostProcessor.graphicsTier >= 1))
                 );
                 lightCtx.save();
                 if (useRayShadows) {
@@ -34805,15 +34808,6 @@
 
             if (typeof applyTouchLayout === "function") {
                 applyTouchLayout();
-            }
-
-            if (!window._uiScaleResizeBound) {
-                window._uiScaleResizeBound = true;
-                window.addEventListener("resize", () => {
-                    if (typeof window.userUiScale === "number") {
-                        setUiScale(Math.round(window.userUiScale * 100), false);
-                    }
-                });
             }
         }
         window.setUiScale = setUiScale;
@@ -38482,53 +38476,83 @@
          * 14. RESIZE, INPUT LISTENERS & STARTUP
          * ============================================================================
          */
-        function resizeCanvas() {
+        function resizeCanvas(forceRealloc = false) {
+            if (document.hidden && !forceRealloc) return;
             const vp = (typeof getNativeViewportSize === "function")
                 ? getNativeViewportSize()
                 : { w: Math.max(320, window.innerWidth), h: Math.max(240, window.innerHeight) };
             const rawW = Math.max(320, vp.w);
             const rawH = Math.max(240, vp.h);
             const userZoom = (typeof window.screenZoomScale === "number" && window.screenZoomScale > 0) ? window.screenZoomScale : 1.0;
-            // Tự động chuẩn hóa tầm nhìn chiến trường trên màn hình nhỏ (PC >= 720px giữ nguyên 1.0)
-            const autoFov = Math.min(1.0, rawH / 720);
+            const isMobile = (typeof isMobileDeviceDetected === "function") ? isMobileDeviceDetected() : (rawW <= 1024 && ("ontouchstart" in window || navigator.maxTouchPoints > 0));
+            // Mobile: chuẩn hóa tầm nhìn dọc 620px (vừa rộng thoáng, vừa nhẹ hơn ~26% GPU upload/fillrate); PC >= 720px giữ nguyên 1.0
+            const targetFovH = isMobile ? 620 : 720;
+            const autoFov = Math.min(1.0, rawH / targetFovH);
             window.nativeAutoFovScale = autoFov;
             const effectiveZoom = Math.max(0.25, autoFov * userZoom);
-            VIEW_W = Math.max(320, Math.round(rawW / effectiveZoom));
-            VIEW_H = Math.max(240, Math.round(rawH / effectiveZoom));
-            gameCanvas.width = VIEW_W;
-            gameCanvas.height = VIEW_H;
-            if (hudFxCanvas) {
-                hudFxCanvas.width = VIEW_W;
-                hudFxCanvas.height = VIEW_H;
-                _hudFxNeedsFullClear = true;
-            }
-            lightCanvas.width = Math.max(1, Math.floor(VIEW_W * LIGHT_SCALE));
-            lightCanvas.height = Math.max(1, Math.floor(VIEW_H * LIGHT_SCALE));
-            if (window.webglPostProcessor) {
-                window.webglPostProcessor.onResize(VIEW_W, VIEW_H);
-            }
-            if (window.webgpuPostProcessor && typeof window.webgpuPostProcessor.onResize === "function") {
-                window.webgpuPostProcessor.onResize(VIEW_W, VIEW_H);
+            const nextW = Math.max(320, Math.round(rawW / effectiveZoom));
+            const nextH = Math.max(240, Math.round(rawH / effectiveZoom));
+
+            const dimsChanged = (gameCanvas.width !== nextW || gameCanvas.height !== nextH);
+            VIEW_W = nextW;
+            VIEW_H = nextH;
+
+            // Chỉ cấp phát lại buffer khi kích thước thực sự thay đổi (chống chớp đen canvas khi vuốt thanh hệ thống!)
+            if (dimsChanged || forceRealloc) {
+                gameCanvas.width = VIEW_W;
+                gameCanvas.height = VIEW_H;
+                if (hudFxCanvas) {
+                    hudFxCanvas.width = VIEW_W;
+                    hudFxCanvas.height = VIEW_H;
+                    _hudFxNeedsFullClear = true;
+                }
+                lightCanvas.width = Math.max(1, Math.floor(VIEW_W * LIGHT_SCALE));
+                lightCanvas.height = Math.max(1, Math.floor(VIEW_H * LIGHT_SCALE));
+                if (window.webglPostProcessor) {
+                    window.webglPostProcessor.onResize(VIEW_W, VIEW_H);
+                }
+                if (window.webgpuPostProcessor && typeof window.webgpuPostProcessor.onResize === "function") {
+                    window.webgpuPostProcessor.onResize(VIEW_W, VIEW_H);
+                }
             }
         }
-        window.addEventListener("resize", resizeCanvas);
 
-        // HỆ THỐNG KIỂM TRA ĐỊNH HƯỚNG MÀN HÌNH & TỰ ĐỘNG KHÓA XOAY NGANG
+        // HỆ THỐNG KIỂM TRA ĐỊNH HƯỚNG MÀN HÌNH & CHỐNG NHÁY KHI VUỐT THOÁT ỨNG DỤNG
+        let _portraitOverlayTimer = null;
         function checkOrientationAndPrompt() {
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) 
-                || ('ontouchstart' in window) 
-                || (window.innerWidth <= 1024 && 'maxTouchPoints' in navigator && navigator.maxTouchPoints > 0);
-            
-            const isPortrait = window.innerHeight > window.innerWidth;
+            if (document.hidden) return;
+            const vp = (typeof getNativeViewportSize === "function")
+                ? getNativeViewportSize()
+                : { w: window.innerWidth, h: window.innerHeight };
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+                || ('ontouchstart' in window)
+                || (vp.w <= 1024 && 'maxTouchPoints' in navigator && navigator.maxTouchPoints > 0);
+
+            const isPortrait = vp.h > vp.w + 20;
             const overlay = document.getElementById("portraitRotateOverlay");
-            if (overlay) {
-                if (isMobile && isPortrait) {
-                    overlay.classList.remove("hidden");
-                    overlay.style.display = "flex";
-                } else {
-                    overlay.classList.add("hidden");
-                    overlay.style.display = "none";
+            if (!overlay) return;
+
+            if (isMobile && isPortrait) {
+                // Chờ 280ms để xác nhận xoay máy thật sự, tránh nháy màn hình xoay khi người dùng vuốt lên thoát app
+                if (_portraitOverlayTimer) clearTimeout(_portraitOverlayTimer);
+                _portraitOverlayTimer = setTimeout(() => {
+                    _portraitOverlayTimer = null;
+                    if (document.hidden) return;
+                    const curVp = (typeof getNativeViewportSize === "function")
+                        ? getNativeViewportSize()
+                        : { w: window.innerWidth, h: window.innerHeight };
+                    if (curVp.h > curVp.w + 20) {
+                        overlay.classList.remove("hidden");
+                        overlay.style.display = "flex";
+                    }
+                }, 280);
+            } else {
+                if (_portraitOverlayTimer) {
+                    clearTimeout(_portraitOverlayTimer);
+                    _portraitOverlayTimer = null;
                 }
+                overlay.classList.add("hidden");
+                overlay.style.display = "none";
             }
         }
         window.checkOrientationAndPrompt = checkOrientationAndPrompt;
@@ -38604,17 +38628,27 @@
         }
         window.updateAutoFullscreenUI = updateAutoFullscreenUI;
 
-        document.addEventListener("fullscreenchange", () => {
+        let _wasFullscreenActive = false;
+        let _userExitedFullscreenRecently = false;
+        function onFullscreenStateChanged() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            if (_wasFullscreenActive && !isFs) {
+                // Người dùng vừa chủ động vuốt/nhấn thoát toàn màn hình -> tuyệt đối không tự ép bật lại gây nháy!
+                _userExitedFullscreenRecently = true;
+            } else if (isFs) {
+                _userExitedFullscreenRecently = false;
+            }
+            _wasFullscreenActive = isFs;
             if (typeof updateAutoFullscreenUI === "function") updateAutoFullscreenUI();
-        });
-        document.addEventListener("webkitfullscreenchange", () => {
-            if (typeof updateAutoFullscreenUI === "function") updateAutoFullscreenUI();
-        });
+            if (typeof scheduleMobileViewportAutoFit === "function") scheduleMobileViewportAutoFit(140);
+        }
+        document.addEventListener("fullscreenchange", onFullscreenStateChanged);
+        document.addEventListener("webkitfullscreenchange", onFullscreenStateChanged);
 
         async function forceLandscapeAndFullscreen(forceBypassUserSetting = false) {
-            // 0. Kiểm tra tùy chọn Tự động toàn màn hình của người dùng (nếu tắt thì không tự ép fullscreen)
+            // 0. Kiểm tra tùy chọn Tự động toàn màn hình & tôn trọng thao tác thoát toàn màn hình của người dùng
             const autoFs = (typeof getAutoFullscreenMode === "function") ? getAutoFullscreenMode() : (window.autoFullscreenMode || "on");
-            if (!forceBypassUserSetting && autoFs === "off") {
+            if (!forceBypassUserSetting && (autoFs === "off" || _userExitedFullscreenRecently)) {
                 setTimeout(() => {
                     if (typeof applyMobileViewportAutoFit === "function") {
                         applyMobileViewportAutoFit();
@@ -38639,20 +38673,25 @@
                 }
             } catch (e) {}
 
-            // 2. Kích hoạt toàn màn hình ẩn sạch thanh trạng thái & điều hướng (Fullscreen API)
-            try {
-                const docEl = document.documentElement;
-                const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-                if (!isFs) {
-                    const rfs = docEl.requestFullscreen || 
-                                docEl.webkitRequestFullscreen || 
-                                docEl.mozRequestFullScreen || 
-                                docEl.msRequestFullscreen;
-                    if (rfs) {
-                        await rfs.call(docEl, { navigationUI: "hide" }).catch(() => {});
+            // 2. Kích hoạt toàn màn hình:
+            // Lưu ý quan trọng: Khi app đã cài PWA ra màn hình chính (standalone), KHÔNG tự gọi requestFullscreen
+            // chồng lên WebAPK vì Android sẽ khóa dính thao tác vuốt lên thoát app gây nháy màn hình liên tục!
+            const isStandalonePwa = Boolean(window.XenoPWA && typeof window.XenoPWA.isStandalone === "function" && window.XenoPWA.isStandalone());
+            if (forceBypassUserSetting || !isStandalonePwa) {
+                try {
+                    const docEl = document.documentElement;
+                    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+                    if (!isFs) {
+                        const rfs = docEl.requestFullscreen || 
+                                    docEl.webkitRequestFullscreen || 
+                                    docEl.mozRequestFullScreen || 
+                                    docEl.msRequestFullscreen;
+                        if (rfs) {
+                            await rfs.call(docEl, { navigationUI: "hide" }).catch(() => {});
+                        }
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
 
             // 3. Tự động cập nhật lại kích thước và ẩn thông báo xoay
             setTimeout(() => {
@@ -38660,19 +38699,32 @@
                     applyMobileViewportAutoFit();
                 }
                 checkOrientationAndPrompt();
-            }, 120);
+            }, 140);
         }
         window.forceLandscapeAndFullscreen = forceLandscapeAndFullscreen;
         window.tryLockLandscape = forceLandscapeAndFullscreen;
         window.requestGameFullscreen = forceLandscapeAndFullscreen;
 
-        // HỆ THỐNG TỰ ĐỘNG CÂN CHỈNH MÀN HÌNH MOBILE & TABLET (NATIVE VIRTUAL STAGE + AUTO-FIT VIEWPORT)
-        function applyMobileViewportAutoFit() {
+        // HỆ THỐNG TỰ ĐỘNG CÂN CHỈNH MÀN HÌNH MOBILE & TABLET (DEBOUNCED — ZERO FLICKER KHI VUỐT THOÁT)
+        let _lastAppliedVpW = 0;
+        let _lastAppliedVpH = 0;
+        let _viewportResizeTimer = null;
+
+        function applyMobileViewportAutoFit(force = false) {
+            if (document.hidden && !force) return;
             const vp = (typeof getNativeViewportSize === "function")
                 ? getNativeViewportSize()
                 : { w: Math.max(320, window.innerWidth), h: Math.max(240, window.innerHeight) };
             const vw = vp.w;
             const vh = vp.h;
+
+            // Bỏ qua rung lắc nhỏ vài pixel khi hệ điều hành đang kéo thanh điều hướng / vuốt thoát
+            if (!force && Math.abs(vw - _lastAppliedVpW) < 4 && Math.abs(vh - _lastAppliedVpH) < 4) {
+                return;
+            }
+            _lastAppliedVpW = vw;
+            _lastAppliedVpH = vh;
+
             document.documentElement.style.setProperty('--app-height', `${vh}px`);
             document.documentElement.style.setProperty('--app-width', `${vw}px`);
             document.documentElement.style.setProperty('--vp-w', `${vw}px`);
@@ -38686,47 +38738,38 @@
                 setUiScale(Math.round((window.userUiScale || 1.0) * 100), false);
             }
             if (typeof resizeCanvas === "function") {
-                resizeCanvas();
+                resizeCanvas(false);
             }
             if (typeof applyTouchLayout === "function") {
                 applyTouchLayout();
             }
             checkOrientationAndPrompt();
-            if (window.nativeAutoUiScale < 0.999 && (window.scrollX !== 0 || window.scrollY !== 0)) {
-                try { window.scrollTo(0, 0); } catch (e) {}
-            }
         }
-        window.addEventListener("resize", applyMobileViewportAutoFit);
+
+        function scheduleMobileViewportAutoFit(delayMs = 120) {
+            if (document.hidden) return;
+            if (_viewportResizeTimer) clearTimeout(_viewportResizeTimer);
+            _viewportResizeTimer = setTimeout(() => {
+                _viewportResizeTimer = null;
+                applyMobileViewportAutoFit(false);
+            }, delayMs);
+        }
+
+        window.addEventListener("resize", () => scheduleMobileViewportAutoFit(120));
         window.addEventListener("orientationchange", () => {
-            setTimeout(applyMobileViewportAutoFit, 100);
-            setTimeout(applyMobileViewportAutoFit, 320);
-            setTimeout(checkOrientationAndPrompt, 150);
+            scheduleMobileViewportAutoFit(160);
+            setTimeout(() => applyMobileViewportAutoFit(true), 360);
         });
         if (window.visualViewport) {
-            window.visualViewport.addEventListener("resize", applyMobileViewportAutoFit);
-            window.visualViewport.addEventListener("scroll", () => {
-                if (window.nativeAutoUiScale < 0.999) {
-                    try { window.scrollTo(0, 0); } catch (e) {}
-                }
-            });
+            window.visualViewport.addEventListener("resize", () => scheduleMobileViewportAutoFit(140));
         }
-        // Chặn tuyệt đối Pinch-Zoom & Gesture Zoom trên iOS Safari PWA (iOS bỏ qua user-scalable=no)
+        // Chặn Pinch-Zoom trên iOS Safari (không chặn vuốt cạnh dưới thoát app!)
         ["gesturestart", "gesturechange", "gestureend"].forEach(evtName => {
             document.addEventListener(evtName, (e) => {
                 e.preventDefault();
             }, { passive: false });
         });
-        let _lastNativeTouchEndTs = 0;
-        document.addEventListener("touchend", (e) => {
-            const target = e.target;
-            if (target && target.closest && target.closest("input, textarea, select")) return;
-            const now = Date.now();
-            if (now - _lastNativeTouchEndTs <= 280 && e.touches.length === 0) {
-                e.preventDefault();
-            }
-            _lastNativeTouchEndTs = now;
-        }, { passive: false });
-        applyMobileViewportAutoFit();
+        applyMobileViewportAutoFit(true);
 
 
         window.addEventListener("mousemove", e => {
@@ -39537,9 +39580,13 @@
             if (moveZone && moveBase && moveKnob) {
                 let moveEffScale = 1.0;
                 moveZone.addEventListener("touchstart", (e) => {
+                    const touch = e.changedTouches[0];
+                    if (!touch) return;
+                    // Chừa viền hệ thống 28px mép dưới / 18px mép trên-trái để vuốt thoát app / Home luôn mượt 1 lần
+                    const vp = getNativeViewportSize();
+                    if (touch.clientY >= vp.h - 28 || touch.clientY <= 18 || touch.clientX <= 12) return;
                     e.preventDefault();
                     if (moveTouchId !== null) return;
-                    const touch = e.changedTouches[0];
                     moveTouchId = touch.identifier;
                     moveStartX = touch.clientX;
                     moveStartY = touch.clientY;
@@ -40359,8 +40406,15 @@
             // Thử phát ngay lập tức khi vừa mở trang
             tryPlayOpeningMusic();
 
-            // Mở khóa âm thanh, tự động khóa xoay ngang và chuyển toàn màn hình khi người dùng có bất kỳ tương tác đầu tiên nào
+            // Mở khóa âm thanh, tự động khóa xoay ngang và chuyển toàn màn hình đúng 1 lần duy nhất
+            let _firstGestureHandled = false;
             const onFirstUserGesture = () => {
+                if (_firstGestureHandled) return;
+                _firstGestureHandled = true;
+                window.removeEventListener("pointerdown", onFirstUserGesture);
+                window.removeEventListener("keydown", onFirstUserGesture);
+                window.removeEventListener("click", onFirstUserGesture);
+                window.removeEventListener("touchstart", onFirstUserGesture);
                 tryPlayOpeningMusic();
                 try { forceLandscapeAndFullscreen(); } catch (e) {}
             };
@@ -41583,6 +41637,25 @@
                 heatHaze: true
             },
 
+            isMobileGpuMode() {
+                return Boolean(typeof isMobileDeviceDetected === "function" && isMobileDeviceDetected());
+            },
+
+            getOutputResolution(w, h) {
+                const nw = Math.max(320, Math.round(w || VIEW_W || window.innerWidth));
+                const nh = Math.max(240, Math.round(h || VIEW_H || window.innerHeight));
+                if (!this.isMobileGpuMode()) {
+                    return { outW: nw, outH: nh };
+                }
+                const vp = (typeof getNativeViewportSize === "function")
+                    ? getNativeViewportSize()
+                    : { w: window.innerWidth || 844, h: window.innerHeight || 390 };
+                // Trên Mobile: giữ đúng độ phân giải viewport thực (giảm 3-4x tải Fragment Shader mà vẫn sắc nét trên màn hình điện thoại)
+                const outW = Math.min(nw, Math.max(480, Math.round(vp.w)));
+                const outH = Math.min(nh, Math.max(270, Math.round(vp.h)));
+                return { outW, outH };
+            },
+
             isWebgpuLightingActive() {
                 return Boolean(this.backend === "webgpu" && this.gpuReady && this.enabled && this.isAvailable && this.graphicsTier > 0);
             },
@@ -41827,7 +41900,7 @@
                             vec2 toCenter = distortedUv - center;
                             float distToCenter = length(toCenter);
 
-                            float caOffset = (0.0016 + u_chroma * 0.010) * distToCenter + shockBlur * 0.0035;
+                            float caOffset = (u_chroma > 0.005 ? (0.0016 + u_chroma * 0.010) * distToCenter : 0.0) + shockBlur * 0.0035;
                             vec2 caDir = normalize(toCenter + vec2(0.00001, 0.00001));
 
                             vec3 baseCol;
@@ -42353,7 +42426,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
     let distortedUv = clamp(uv + totalDistort, vec2<f32>(0.001, 0.001), vec2<f32>(0.999, 0.999));
     let toCenter = distortedUv - vec2<f32>(0.5, 0.5);
     let distToCenter = length(toCenter);
-    let caOffset = (0.0016 + uChroma * 0.010) * distToCenter + shockBlur * 0.0035;
+    let caOffset = select(0.0, (0.0016 + uChroma * 0.010) * distToCenter, uChroma > 0.005) + shockBlur * 0.0035;
     let caDir = normalize(toCenter + vec2<f32>(0.00001, 0.00001));
 
     var baseCol: vec3<f32>;
@@ -42739,10 +42812,11 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     u[48] = -99999.0; u[49] = 0.0; u[50] = 0.0; u[51] = 0.0;
                 }
 
-                // Pack tối đa 48 Nguồn sáng Môi trường (floats 144..335) — Zero Allocation
+                // Pack Nguồn sáng Môi trường (PC: tối đa 48 nguồn sáng; Mobile: tối đa 12 nguồn sáng quan trọng để giữ 60 FPS mượt)
+                const maxWorldLights = this.isMobileGpuMode() ? 12 : 48;
                 let wlCount = 0;
                 const pushLight = (sx, sy, rad, inten) => {
-                    if (wlCount >= 48) return;
+                    if (wlCount >= maxWorldLights) return;
                     const off = 144 + wlCount * 4;
                     u[off] = sx;
                     u[off + 1] = sy;
@@ -42760,7 +42834,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     }
                 }
                 // B. Active Bosses
-                for (let b = 0; b < activeBosses.length && wlCount < 48; b++) {
+                for (let b = 0; b < activeBosses.length && wlCount < maxWorldLights; b++) {
                     const boss = activeBosses[b];
                     if (!boss || !boss.active) continue;
                     const bx = boss.x - camX;
@@ -42770,7 +42844,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     }
                 }
                 // C. Trạm Lõi Năng Lượng
-                for (let i = 0; i < energyCoreStations.length && wlCount < 48; i++) {
+                for (let i = 0; i < energyCoreStations.length && wlCount < maxWorldLights; i++) {
                     const st = energyCoreStations[i];
                     const sx = st.x - camX;
                     const sy = st.y - camY;
@@ -42778,7 +42852,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     pushLight(sx, sy, 260.0 * (0.94 + Math.random() * 0.12), 0.90);
                 }
                 // D. Đám lửa cháy sàn
-                for (let i = 0; i < firePatches.length && wlCount < 48; i++) {
+                for (let i = 0; i < firePatches.length && wlCount < maxWorldLights; i++) {
                     const fp = firePatches[i];
                     const fx = fp.x - camX;
                     const fy = fp.y - camY;
@@ -42786,7 +42860,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     pushLight(fx, fy, 120.0, 0.88);
                 }
                 // E. Bình Nguyên Tử xanh
-                for (let i = 0; i < nuclearVats.length && wlCount < 48; i++) {
+                for (let i = 0; i < nuclearVats.length && wlCount < maxWorldLights; i++) {
                     const vat = nuclearVats[i];
                     if (!vat.active) continue;
                     const vx = vat.x - camX;
@@ -42795,7 +42869,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     pushLight(vx, vy, 82.0, 0.72);
                 }
                 // F. Kén ngủ đông / Máy gia tốc / Siêu máy tính
-                for (let i = 0; i < spaceProps.length && wlCount < 48; i++) {
+                for (let i = 0; i < spaceProps.length && wlCount < maxWorldLights; i++) {
                     const sp = spaceProps[i];
                     const spx = sp.x + sp.w * 0.5 - camX;
                     const spy = sp.y + sp.h * 0.5 - camY;
@@ -42803,7 +42877,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     pushLight(spx, spy, 98.0, 0.65);
                 }
                 // G. Đạn năng lượng / Lửa / Boss (lấy từ Dense Active Bullet Pool)
-                for (let ai = 0; ai < activeBulletCount && wlCount < 48; ai += 2) {
+                for (let ai = 0; ai < activeBulletCount && wlCount < maxWorldLights; ai += 2) {
                     const b = bullets[activeBulletIndices[ai]];
                     if (!b.active) continue;
                     if (b.type === "plasma" || b.type === "flame" || b.type === "boss_plasma" || b.type === "boss_meteor") {
@@ -42855,14 +42929,16 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     const isNvg = (typeof player !== "undefined" && player && player.hasNvg && player.nvgActive) ? 1.0 : 0.0;
                     const isEpic = (this.graphicsTier === 2) ? 1.0 : 0.0;
 
-                    u[0] = this.gpuCanvas.width;
-                    u[1] = this.gpuCanvas.height;
+                    const isMobGpu = this.isMobileGpuMode();
+                    // Giữ res = VIEW_W x VIEW_H để tọa độ ánh sáng GPU luôn khớp tuyệt đối 1:1 ngay cả khi gpuCanvas chạy ở độ phân giải tối ưu Mobile!
+                    u[0] = Math.max(1, VIEW_W || this.gpuCanvas.width);
+                    u[1] = Math.max(1, VIEW_H || this.gpuCanvas.height);
                     u[2] = (nowTime * 0.001) % 1000;
-                    u[3] = 0.45; // chroma
+                    u[3] = isMobGpu ? (isEpic > 0.5 ? 0.22 : 0.0) : 0.45; // chroma (Mobile Tier 1 bỏ 3-tap CA để tăng gấp đôi tốc độ)
 
-                    u[4] = 0.40; // bloom
+                    u[4] = isMobGpu ? (isEpic > 0.5 ? 0.36 : 0.32) : 0.40; // bloom
                     u[5] = 0.35; // vignette
-                    u[6] = 0.20; // scanlines
+                    u[6] = isMobGpu ? (isEpic > 0.5 ? 0.12 : 0.0) : 0.20; // scanlines
                     u[7] = br;
 
                     u[8] = ct;
@@ -43025,37 +43101,42 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
             },
 
             onResize(w, h) {
-                const nw = Math.max(320, w || window.innerWidth);
-                const nh = Math.max(240, h || window.innerHeight);
+                const { outW, outH } = this.getOutputResolution(w, h);
                 if (this.canvas) {
-                    this.canvas.width = nw;
-                    this.canvas.height = nh;
+                    const glDimsChanged = (this.canvas.width !== outW || this.canvas.height !== outH);
+                    if (glDimsChanged) {
+                        this.canvas.width = outW;
+                        this.canvas.height = outH;
+                        this.allocatedWidth = 0;
+                        this.allocatedHeight = 0;
+                    }
                     this.canvas.style.width = "100%";
                     this.canvas.style.height = "100%";
-                    this.allocatedWidth = 0;
-                    this.allocatedHeight = 0;
-                    if (this.gl) {
-                        this.gl.viewport(0, 0, nw, nh);
+                    if (this.gl && glDimsChanged) {
+                        this.gl.viewport(0, 0, outW, outH);
                         if (this.program && this.locations && this.locations.resolution) {
                             this.gl.useProgram(this.program);
-                            this.gl.uniform2f(this.locations.resolution, nw, nh);
+                            this.gl.uniform2f(this.locations.resolution, outW, outH);
                         }
                     }
                 }
                 if (this.gpuCanvas) {
-                    this.gpuCanvas.width = nw;
-                    this.gpuCanvas.height = nh;
+                    const gpuDimsChanged = (this.gpuCanvas.width !== outW || this.gpuCanvas.height !== outH);
+                    if (gpuDimsChanged) {
+                        this.gpuCanvas.width = outW;
+                        this.gpuCanvas.height = outH;
+                        if (this.gpuReady && this.gpuContext && this.gpuDevice) {
+                            try {
+                                this.gpuContext.configure({
+                                    device: this.gpuDevice,
+                                    format: this.gpuFormat,
+                                    alphaMode: "opaque"
+                                });
+                            } catch (e) {}
+                        }
+                    }
                     this.gpuCanvas.style.width = "100%";
                     this.gpuCanvas.style.height = "100%";
-                    if (this.gpuReady && this.gpuContext && this.gpuDevice) {
-                        try {
-                            this.gpuContext.configure({
-                                device: this.gpuDevice,
-                                format: this.gpuFormat,
-                                alphaMode: "opaque"
-                            });
-                        } catch (e) {}
-                    }
                 }
             },
 
@@ -43084,7 +43165,16 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     const nowTime = performance.now();
                     gl.uniform1f(this.locations.time, (nowTime * 0.001) % 1000);
 
-                    const uc = this._uCache || (this._uCache = { br: -1, ct: -1, nvg: -1, epic: -1, epicInt: -1, flagsKey: -1 });
+                    const uc = this._uCache || (this._uCache = { br: -1, ct: -1, nvg: -1, epic: -1, epicInt: -1, flagsKey: -1, chroma: -1, bloom: -1, scan: -1 });
+                    const isMobGpu = this.isMobileGpuMode();
+                    const isEpic = (this.graphicsTier === 2) ? 1.0 : 0.0;
+                    const targetChroma = isMobGpu ? (isEpic > 0.5 ? 0.22 : 0.0) : 0.45;
+                    const targetBloom = isMobGpu ? (isEpic > 0.5 ? 0.36 : 0.32) : 0.40;
+                    const targetScan = isMobGpu ? (isEpic > 0.5 ? 0.12 : 0.0) : 0.20;
+                    if (uc.chroma !== targetChroma) { uc.chroma = targetChroma; gl.uniform1f(this.locations.chroma, targetChroma); }
+                    if (uc.bloom !== targetBloom) { uc.bloom = targetBloom; gl.uniform1f(this.locations.bloom, targetBloom); }
+                    if (uc.scan !== targetScan) { uc.scan = targetScan; gl.uniform1f(this.locations.scanlines, targetScan); }
+
                     const br = (typeof window.gameBrightness === "number") ? (window.gameBrightness / 100) : 1.0;
                     if (uc.br !== br) { uc.br = br; gl.uniform1f(this.locations.brightness, br); }
 
@@ -43095,7 +43185,6 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
                     if (uc.nvg !== isNvg) { uc.nvg = isNvg; gl.uniform1f(this.locations.nvg, isNvg); }
 
                     // EPIC UNIFORMS
-                    const isEpic = (this.graphicsTier === 2) ? 1.0 : 0.0;
                     if (uc.epic !== isEpic) {
                         uc.epic = isEpic;
                         if (this.locations.epicMode) gl.uniform1f(this.locations.epicMode, isEpic);
