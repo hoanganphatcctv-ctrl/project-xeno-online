@@ -11,7 +11,7 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#04070d",
   "theme_color": "#04070d",
   "prefer_related_applications": false,

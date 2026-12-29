@@ -2,7 +2,7 @@
 <html lang="vi" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <title>PROJECT XENO: RELOADED // CHIẾN DỊCH TÁC CHIẾN 10 KHU VỰC</title>
 
     <!-- Favicon & PWA Icons -->
@@ -105,6 +105,8 @@
             color: #f1f5f9;
             touch-action: none;
             -webkit-touch-callout: none;
+            -webkit-text-size-adjust: 100% !important;
+            text-size-adjust: 100% !important;
         }
         .font-mono-tech {
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -127,11 +129,19 @@
             pointer-events: none;
         }
         :root {
+            --vp-w: 100vw;
+            --vp-h: 100dvh;
+            --auto-ui-scale: 1;
             --ui-scale: 1;
+            --touch-base-scale: 1;
             --sat: env(safe-area-inset-top, 0px);
             --sar: env(safe-area-inset-right, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
             --sal: env(safe-area-inset-left, 0px);
+            --sat-ui: calc(var(--sat) / var(--ui-scale, 1));
+            --sar-ui: calc(var(--sar) / var(--ui-scale, 1));
+            --sab-ui: calc(var(--sab) / var(--ui-scale, 1));
+            --sal-ui: calc(var(--sal) / var(--ui-scale, 1));
         }
         /* Native Mobile Safe-Area Insets (Tự né Tai thỏ / Dynamic Island / Thanh Home trên iPhone & Android; = 0px trên PC) */
         #topLeftHUD {
@@ -145,32 +155,61 @@
         #bottomCenterHUD {
             bottom: calc(10px + var(--sab)) !important;
         }
+        #coopTopHUD {
+            top: calc(8px + var(--sat)) !important;
+        }
+        #bossHudWrap {
+            top: calc(44px * var(--ui-scale, 1) + var(--sat)) !important;
+        }
         #lobbyTopBar {
-            padding-top: calc(0.5rem + var(--sat));
-            padding-left: calc(0.75rem + var(--sal));
-            padding-right: calc(0.75rem + var(--sar));
+            padding-top: calc(0.5rem + var(--sat-ui));
+            padding-left: calc(0.75rem + var(--sal-ui));
+            padding-right: calc(0.75rem + var(--sar-ui));
         }
         #lobbyMiddleArea {
-            padding-left: calc(0.75rem + var(--sal));
-            padding-right: calc(0.75rem + var(--sar));
+            padding-left: calc(0.75rem + var(--sal-ui));
+            padding-right: calc(0.75rem + var(--sar-ui));
         }
         #lobbyBottomBar {
-            padding-bottom: calc(0.5rem + var(--sab));
-            padding-left: calc(0.75rem + var(--sal));
-            padding-right: calc(0.75rem + var(--sar));
+            padding-bottom: calc(0.5rem + var(--sab-ui));
+            padding-left: calc(0.75rem + var(--sal-ui));
+            padding-right: calc(0.75rem + var(--sar-ui));
         }
-        #mainSettingsModal {
+
+        /* ==========================================================================
+           NATIVE GAME VIRTUAL UI STAGE (1280x720 AUTO-FIT, ZERO CSS ZOOM QUIRKS)
+           PC (>= 1280x720): --auto-ui-scale = 1 => giữ nguyên 100% trải nghiệm PC
+           Mobile / PWA 100% Zoom: tự động scale khung ảo vừa khít tuyệt đối như Game Native
+           ========================================================================== */
+        #gamePreloaderScreen,
+        #mainSettingsModal,
+        #systemSettingsModal,
+        #armoryModal,
+        #pauseModal,
+        #fpsConfirmModal,
+        #victoryModal,
+        #gameOverModal,
+        #coopModal,
+        #leaderboardModal,
+        #authModal,
+        #perkSelectModal,
+        #achievementsModal {
             position: fixed !important;
             top: 0 !important;
             left: 0 !important;
             right: auto !important;
             bottom: auto !important;
-            width: calc(100vw / var(--ui-scale, 1)) !important;
-            height: calc(100vh / var(--ui-scale, 1)) !important;
-            height: calc(100dvh / var(--ui-scale, 1)) !important;
-            max-width: calc(100vw / var(--ui-scale, 1)) !important;
-            max-height: calc(100dvh / var(--ui-scale, 1)) !important;
-            zoom: var(--ui-scale, 1);
+            width: calc(var(--vp-w, 100vw) / var(--ui-scale, 1)) !important;
+            height: calc(var(--vp-h, 100dvh) / var(--ui-scale, 1)) !important;
+            min-height: 0 !important;
+            max-width: calc(var(--vp-w, 100vw) / var(--ui-scale, 1)) !important;
+            max-height: calc(var(--vp-h, 100dvh) / var(--ui-scale, 1)) !important;
+            transform: scale(var(--ui-scale, 1)) !important;
+            transform-origin: top left !important;
+            zoom: 1 !important;
+            box-sizing: border-box;
+        }
+        #mainSettingsModal {
             overflow: hidden !important;
         }
         #topLeftHUD {
@@ -194,37 +233,52 @@
             transform: translateX(-50%) scale(var(--ui-scale, 1));
             transform-origin: bottom center;
         }
+        #xenoV3CombatHUD {
+            zoom: 1 !important;
+            transform: scale(var(--ui-scale, 1));
+            transform-origin: bottom left;
+        }
         #pauseModal > div,
         #fpsConfirmModal > div,
         #authModal > div {
-            zoom: var(--ui-scale, 1);
-            max-height: calc(92vh / var(--ui-scale, 1)) !important;
-            max-width: min(28rem, calc(95vw / var(--ui-scale, 1))) !important;
+            zoom: 1 !important;
+            max-height: 92% !important;
+            max-width: min(28rem, 95%) !important;
             overflow-y: auto !important;
         }
         #gameOverModal > div {
-            zoom: var(--ui-scale, 1);
-            max-height: calc(92vh / var(--ui-scale, 1)) !important;
-            max-width: min(32rem, calc(95vw / var(--ui-scale, 1))) !important;
+            zoom: 1 !important;
+            max-height: 92% !important;
+            max-width: min(32rem, 95%) !important;
             overflow-y: auto !important;
         }
         #coopModal > div,
-        #leaderboardModal > div {
-            zoom: var(--ui-scale, 1);
-            max-height: calc(92vh / var(--ui-scale, 1)) !important;
-            max-width: min(42rem, calc(95vw / var(--ui-scale, 1))) !important;
+        #leaderboardModal > div,
+        #perkSelectModal > div,
+        #achievementsModal > div {
+            zoom: 1 !important;
+            max-height: 92% !important;
+            max-width: min(42rem, 95%) !important;
             overflow-y: auto !important;
         }
         #victoryModal > div {
-            zoom: var(--ui-scale, 1);
-            max-height: calc(92vh / var(--ui-scale, 1)) !important;
-            max-width: min(680px, calc(95vw / var(--ui-scale, 1))) !important;
+            zoom: 1 !important;
+            max-height: 92% !important;
+            max-width: min(680px, 95%) !important;
         }
         #armoryModal > div {
-            zoom: var(--ui-scale, 1);
-            max-height: calc(90vh / var(--ui-scale, 1)) !important;
-            max-width: min(1140px, calc(96vw / var(--ui-scale, 1))) !important;
+            zoom: 1 !important;
+            width: min(1140px, 96%) !important;
+            max-height: 92% !important;
+            max-width: min(1140px, 96%) !important;
             overflow-y: auto !important;
+        }
+        #systemSettingsModal > div {
+            zoom: 1 !important;
+            width: min(920px, 96%) !important;
+            height: min(580px, 92%) !important;
+            max-width: 96% !important;
+            max-height: 92% !important;
         }
         #lobbyIntelDrawer > div {
             max-height: 92% !important;
@@ -234,7 +288,7 @@
         #lobbyMapDiffDrawer > div,
         #lobbyCodexModal > div {
             max-height: 92% !important;
-            max-width: min(72rem, 95%) !important;
+            max-width: min(72rem, 96%) !important;
             overflow-y: auto !important;
         }
         #touchControlsOverlay {
@@ -1305,7 +1359,7 @@
         .z-\[100\] { z-index: 100 !important; }
     
         /* ==========================================================================
-           MOBILE & COMPACT SCREEN AUTO-FIT STYLES (NO 50% BROWSER ZOOM NEEDED!)
+           MOBILE & COMPACT SCREEN NATIVE AUTO-FIT STYLES (100% ZOOM READY — ZERO PC IMPACT)
            ========================================================================== */
         :root {
             --app-height: 100dvh;
@@ -1316,53 +1370,88 @@
             min-height: 100dvh;
             width: 100%;
         }
-        @media screen and (max-height: 600px), screen and (max-width: 768px) {
-            #gamePreloaderScreen {
-                overflow-y: auto !important;
-                -webkit-overflow-scrolling: touch;
-            }
-            #mainSettingsModal {
-                overflow-y: auto !important;
-                -webkit-overflow-scrolling: touch;
-                height: 100% !important;
-                height: 100dvh !important;
-            }
-            .hud-modal {
-                max-height: 96dvh !important;
-                overflow-y: auto !important;
-            }
+
+        /* Khi ở Mobile Landscape (khung ảo đã được chuẩn hóa >= 1280x720 nhờ Virtual UI Stage),
+           giữ nguyên bố cục ngang chuẩn AAA bất chấp Tailwind breakpoint theo viewport thật */
+        body.native-mobile-landscape #lobbyTopBar {
+            flex-wrap: nowrap !important;
         }
-        @media screen and (max-height: 520px) {
-            #lobbyDefaultArtworkLayer {
-                display: none !important;
-            }
-            #lobbyMiddleArea {
-                padding-top: 2px !important;
-                padding-bottom: 2px !important;
-                flex: 0 1 auto !important;
-            }
-            #lobbyMiddleArea > div:last-child {
-                max-width: 270px !important;
-                gap: 4px !important;
-            }
-            #lobbyBannerArt {
-                height: 3.6rem !important;
-                padding: 4px 8px !important;
-            }
-            #lobbyBottomBar {
-                padding-top: 2px !important;
-                padding-bottom: 4px !important;
-                gap: 4px !important;
-            }
-            .tactical-start-btn {
-                min-height: 40px !important;
-                padding: 2px 10px !important;
-            }
-            .tactical-start-btn div.text-base,
-            .tactical-start-btn div.text-lg,
-            .tactical-start-btn div.text-2xl {
-                font-size: 1.05rem !important;
-            }
+        body.native-mobile-landscape #lobbyMiddleArea > div:first-child {
+            display: flex !important;
+        }
+        body.native-mobile-landscape #lobbyBottomBar {
+            flex-direction: row !important;
+            align-items: flex-end !important;
+        }
+        body.native-mobile-landscape #lobbyBottomBar > div:last-child {
+            width: 360px !important;
+        }
+        body.native-mobile-landscape #lobbyMapDiffDrawer .grid-cols-2 {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        }
+        body.native-mobile-landscape #systemSettingsModal .flex-col.md\:flex-row {
+            flex-direction: row !important;
+        }
+        body.native-mobile-landscape #systemSettingsModal .w-full.md\:w-52 {
+            width: 13rem !important;
+            flex-direction: column !important;
+            border-bottom-width: 0 !important;
+            border-right-width: 1px !important;
+            overflow-x: visible !important;
+        }
+        body.native-mobile-landscape #systemSettingsModal .md\:mt-auto {
+            margin-top: auto !important;
+        }
+        body.native-mobile-landscape #weaponDockContainer {
+            grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        }
+        body.native-mobile-landscape #topLeftHUD {
+            flex-wrap: nowrap !important;
+        }
+        body.native-mobile-landscape #interactBanner {
+            transform: scale(max(0.72, var(--ui-scale, 1)));
+            transform-origin: bottom center;
+        }
+        body.native-mobile-landscape #toastBanner {
+            transform-origin: top center;
+        }
+        body.native-mobile-landscape #touchLayoutEditorModal > div:first-child {
+            padding-top: calc(0.35rem + var(--sat)) !important;
+            padding-bottom: 0.35rem !important;
+            padding-left: calc(0.75rem + var(--sal)) !important;
+            padding-right: calc(0.75rem + var(--sar)) !important;
+        }
+        body.native-mobile-landscape #touchEditorControlPanel {
+            top: calc(2.4rem + var(--sat)) !important;
+            padding-top: 0.25rem !important;
+            padding-bottom: 0.25rem !important;
+            gap: 0.75rem !important;
+        }
+
+        /* Tối ưu riêng cho thiết bị cảm ứng (Touch Controls): ẩn gợi ý phím cứng PC & tách vùng an toàn cho 2 ngón cái */
+        body.is-touch-device #bottomCenterHUD > div:first-child {
+            display: none !important;
+        }
+        body.is-touch-device #bottomCenterHUD {
+            max-width: 680px !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        body.is-touch-device #xenoV3CombatHUD {
+            top: calc(10px + var(--sat) + 104px * var(--ui-scale, 1)) !important;
+            bottom: auto !important;
+            left: calc(10px + var(--sal)) !important;
+            transform-origin: top left !important;
+        }
+        body.is-touch-device #firstTimeGeneratorTip {
+            top: calc(14px + var(--sat) + 104px * var(--ui-scale, 1)) !important;
+            left: calc(10px + var(--sal)) !important;
+            transform: scale(var(--ui-scale, 1));
+            transform-origin: top left;
+        }
+        body.is-touch-device #touchControlsOverlay #touchMoveZone {
+            width: 48%;
+            height: 75%;
         }
 
         /* Touch Controls Layout Editor - Yellow Selection Style */
@@ -1393,6 +1482,27 @@
         }
 
     </style>
+    <!-- Native Early Viewport & Virtual UI Scale Boot (Khóa tỉ lệ chuẩn ngay trước Frame đầu tiên) -->
+    <script>
+        (function() {
+            var vw = Math.round((window.visualViewport && window.visualViewport.width) || window.innerWidth || 1280);
+            var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 720);
+            var autoScale = Math.min(1, vw / 1280, vh / 720);
+            var userPct = 100;
+            try {
+                var s = localStorage.getItem("xeno_ui_scale");
+                if (s !== null) userPct = Math.max(60, Math.min(160, parseInt(s, 10) || 100));
+            } catch (e) {}
+            var finalScale = Math.max(0.32, Math.min(1.6, autoScale * (userPct / 100)));
+            var touchBaseScale = Math.max(0.72, Math.min(1.0, vh / 480));
+            var r = document.documentElement.style;
+            r.setProperty('--vp-w', vw + 'px');
+            r.setProperty('--vp-h', vh + 'px');
+            r.setProperty('--auto-ui-scale', String(autoScale));
+            r.setProperty('--ui-scale', String(finalScale));
+            r.setProperty('--touch-base-scale', String(touchBaseScale));
+        })();
+    </script>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none">
 
@@ -2335,7 +2445,7 @@
     <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="window.handleAvatarFileUpload(event)" />
     <input type="file" id="lobbyBgFileInput" accept="image/*" class="hidden" onchange="window.handleLobbyBgFileUpload(event)" />
 
-    <div id="mainSettingsModal" class="fixed z-50 bg-slate-950 select-none flex flex-col justify-between overflow-hidden" style="top: 0; left: 0; right: auto; bottom: auto; width: calc(100vw / var(--ui-scale, 1)); height: calc(100vh / var(--ui-scale, 1)); height: calc(100dvh / var(--ui-scale, 1)); max-width: calc(100vw / var(--ui-scale, 1)); max-height: calc(100dvh / var(--ui-scale, 1)); zoom: var(--ui-scale, 1);">
+    <div id="mainSettingsModal" class="fixed z-50 bg-slate-950 select-none flex flex-col justify-between overflow-hidden">
 
         <!-- LAYER 1: CUSTOM OR DEFAULT HERO BACKGROUND + HOLOGRAM COMMAND SCREEN -->
         <div id="lobbyBgImageLayer" class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-500"
@@ -13952,13 +14062,29 @@
             willReadFrequently: false
         }) || lightCanvas.getContext("2d");
 
+        function getNativeViewportSize() {
+            const vv = window.visualViewport;
+            const w = Math.max(320, Math.round((vv && vv.width) ? vv.width : (window.innerWidth || 1280)));
+            const h = Math.max(240, Math.round((vv && vv.height) ? vv.height : (window.innerHeight || 720)));
+            return { w, h };
+        }
+        window.getNativeViewportSize = getNativeViewportSize;
+
         let savedInitialUiScale = 100;
         try {
             const sui = localStorage.getItem("xeno_ui_scale");
             if (sui !== null) savedInitialUiScale = Math.max(60, Math.min(160, parseInt(sui, 10) || 100));
         } catch (e) {}
-        window.uiScale = savedInitialUiScale / 100;
+        const _initVp = getNativeViewportSize();
+        window.userUiScale = savedInitialUiScale / 100;
+        window.nativeAutoUiScale = Math.min(1.0, _initVp.w / 1280, _initVp.h / 720);
+        window.uiScale = Math.max(0.32, Math.min(1.6, window.nativeAutoUiScale * window.userUiScale));
+        window.touchBaseScale = Math.max(0.72, Math.min(1.0, _initVp.h / 480));
+        document.documentElement.style.setProperty('--vp-w', `${_initVp.w}px`);
+        document.documentElement.style.setProperty('--vp-h', `${_initVp.h}px`);
+        document.documentElement.style.setProperty('--auto-ui-scale', String(window.nativeAutoUiScale));
         document.documentElement.style.setProperty('--ui-scale', String(window.uiScale));
+        document.documentElement.style.setProperty('--touch-base-scale', String(window.touchBaseScale));
 
         let savedInitialZoom = 100;
         try {
@@ -13966,9 +14092,11 @@
             if (sz !== null) savedInitialZoom = Math.max(70, Math.min(150, parseInt(sz, 10) || 100));
         } catch (e) {}
         window.screenZoomScale = savedInitialZoom / 100;
+        window.nativeAutoFovScale = Math.min(1.0, _initVp.h / 720);
+        const _initEffFov = Math.max(0.25, window.nativeAutoFovScale * window.screenZoomScale);
 
-        let VIEW_W = Math.max(320, Math.round(window.innerWidth / window.screenZoomScale));
-        let VIEW_H = Math.max(240, Math.round(window.innerHeight / window.screenZoomScale));
+        let VIEW_W = Math.max(320, Math.round(_initVp.w / _initEffFov));
+        let VIEW_H = Math.max(240, Math.round(_initVp.h / _initEffFov));
         const camera = { x: WORLD_W / 2 - VIEW_W / 2, y: WORLD_H / 2 - VIEW_H / 2 };
 
         const keys = {};
@@ -34570,23 +34698,42 @@
             if (isNaN(num)) num = 100;
             num = Math.max(60, Math.min(160, num));
             num = Math.round(num / 5) * 5;
-            window.uiScale = num / 100;
 
-            document.documentElement.style.setProperty('--ui-scale', String(window.uiScale));
+            const vp = (typeof getNativeViewportSize === "function")
+                ? getNativeViewportSize()
+                : { w: Math.max(320, window.innerWidth || 1280), h: Math.max(240, window.innerHeight || 720) };
 
+            window.userUiScale = num / 100;
+            window.nativeAutoUiScale = Math.min(1.0, vp.w / 1280, vp.h / 720);
+            window.uiScale = Math.max(0.32, Math.min(1.6, window.nativeAutoUiScale * window.userUiScale));
+            window.touchBaseScale = Math.max(0.72, Math.min(1.0, vp.h / 480));
+
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--vp-w', `${vp.w}px`);
+            rootStyle.setProperty('--vp-h', `${vp.h}px`);
+            rootStyle.setProperty('--auto-ui-scale', String(window.nativeAutoUiScale));
+            rootStyle.setProperty('--ui-scale', String(window.uiScale));
+            rootStyle.setProperty('--touch-base-scale', String(window.touchBaseScale));
+
+            if (document.body) {
+                document.body.classList.toggle('native-mobile-landscape', window.nativeAutoUiScale < 0.999 && vp.w >= vp.h);
+                const touchActive = (typeof getEffectiveTouchMode === "function") ? getEffectiveTouchMode() : false;
+                document.body.classList.toggle('is-touch-device', Boolean(touchActive));
+            }
+
+            // Dọn các inline style zoom cũ để lớp Virtual UI Stage CSS (transform: scale) đồng bộ tuyệt đối
             const lobbyModal = document.getElementById("mainSettingsModal");
             if (lobbyModal) {
-                const s = window.uiScale;
-                lobbyModal.style.width = `calc(100vw / ${s})`;
-                lobbyModal.style.height = `calc(100dvh / ${s})`;
-                lobbyModal.style.maxWidth = `calc(100vw / ${s})`;
-                lobbyModal.style.maxHeight = `calc(100dvh / ${s})`;
-                lobbyModal.style.zoom = String(s);
-                lobbyModal.style.top = "0px";
-                lobbyModal.style.left = "0px";
-                lobbyModal.style.right = "auto";
-                lobbyModal.style.bottom = "auto";
-                lobbyModal.style.overflow = "hidden";
+                lobbyModal.style.zoom = "";
+                lobbyModal.style.width = "";
+                lobbyModal.style.height = "";
+                lobbyModal.style.maxWidth = "";
+                lobbyModal.style.maxHeight = "";
+                lobbyModal.style.top = "";
+                lobbyModal.style.left = "";
+                lobbyModal.style.right = "";
+                lobbyModal.style.bottom = "";
+                lobbyModal.style.overflow = "";
             }
 
             const tl = document.getElementById("topLeftHUD");
@@ -34624,22 +34771,22 @@
                 botHud.style.transformOrigin = "bottom center";
             }
 
-            const modalConfigs = [
-                { sel: "#pauseModal > div", maxW: "28rem" },
-                { sel: "#fpsConfirmModal > div", maxW: "28rem" },
-                { sel: "#authModal > div", maxW: "28rem" },
-                { sel: "#gameOverModal > div", maxW: "32rem" },
-                { sel: "#coopModal > div", maxW: "42rem" },
-                { sel: "#leaderboardModal > div", maxW: "42rem" },
-                { sel: "#victoryModal > div", maxW: "680px" },
-                { sel: "#armoryModal > div", maxW: "1140px" }
+            const modalSelectors = [
+                "#pauseModal > div",
+                "#fpsConfirmModal > div",
+                "#authModal > div",
+                "#gameOverModal > div",
+                "#coopModal > div",
+                "#leaderboardModal > div",
+                "#victoryModal > div",
+                "#armoryModal > div"
             ];
-            modalConfigs.forEach(cfg => {
-                const el = document.querySelector(cfg.sel);
+            modalSelectors.forEach(sel => {
+                const el = document.querySelector(sel);
                 if (el) {
-                    el.style.zoom = String(window.uiScale);
-                    el.style.maxHeight = `calc(92vh / ${window.uiScale})`;
-                    el.style.maxWidth = `min(${cfg.maxW}, calc(95vw / ${window.uiScale}))`;
+                    el.style.zoom = "";
+                    el.style.maxHeight = "";
+                    el.style.maxWidth = "";
                 }
             });
 
@@ -34648,18 +34795,23 @@
                 slider.value = num;
                 updateTechSliderProgress(slider);
             }
-            setText("sysCurrentUiScaleBadge", `${num}%`);
-            setText("lobbyFooterZoomText", `${num}%`);
+            const isAutoScaled = window.nativeAutoUiScale < 0.999;
+            setText("sysCurrentUiScaleBadge", isAutoScaled ? `${num}% (AUTO)` : `${num}%`);
+            setText("lobbyFooterZoomText", isAutoScaled ? `AUTO ${num}%` : `${num}%`);
 
             if (saveToStorage) {
                 try { localStorage.setItem("xeno_ui_scale", String(num)); } catch (e) {}
             }
 
+            if (typeof applyTouchLayout === "function") {
+                applyTouchLayout();
+            }
+
             if (!window._uiScaleResizeBound) {
                 window._uiScaleResizeBound = true;
                 window.addEventListener("resize", () => {
-                    if (typeof window.uiScale === "number") {
-                        setUiScale(Math.round(window.uiScale * 100), false);
+                    if (typeof window.userUiScale === "number") {
+                        setUiScale(Math.round(window.userUiScale * 100), false);
                     }
                 });
             }
@@ -34668,7 +34820,7 @@
 
         function adjustUiScale(delta) {
             if (typeof sfx !== "undefined" && sfx && typeof sfx.playClick === "function") sfx.playClick();
-            const current = Math.round((window.uiScale || 1.0) * 100);
+            const current = Math.round((window.userUiScale || 1.0) * 100);
             setUiScale(current + delta, true);
         }
         window.adjustUiScale = adjustUiScale;
@@ -34682,7 +34834,7 @@
         function quickCycleUiScale(ev) {
             if (ev && ev.stopPropagation) ev.stopPropagation();
             if (typeof sfx !== "undefined" && sfx && typeof sfx.playClick === "function") sfx.playClick();
-            const current = Math.round((window.uiScale || 1.0) * 100);
+            const current = Math.round((window.userUiScale || 1.0) * 100);
             let next = 100;
             if (current < 100) next = 100;
             else if (current < 120) next = 120;
@@ -38331,11 +38483,18 @@
          * ============================================================================
          */
         function resizeCanvas() {
-            const rawW = Math.max(320, window.innerWidth);
-            const rawH = Math.max(240, window.innerHeight);
-            const zoom = (typeof window.screenZoomScale === "number" && window.screenZoomScale > 0) ? window.screenZoomScale : 1.0;
-            VIEW_W = Math.max(320, Math.round(rawW / zoom));
-            VIEW_H = Math.max(240, Math.round(rawH / zoom));
+            const vp = (typeof getNativeViewportSize === "function")
+                ? getNativeViewportSize()
+                : { w: Math.max(320, window.innerWidth), h: Math.max(240, window.innerHeight) };
+            const rawW = Math.max(320, vp.w);
+            const rawH = Math.max(240, vp.h);
+            const userZoom = (typeof window.screenZoomScale === "number" && window.screenZoomScale > 0) ? window.screenZoomScale : 1.0;
+            // Tự động chuẩn hóa tầm nhìn chiến trường trên màn hình nhỏ (PC >= 720px giữ nguyên 1.0)
+            const autoFov = Math.min(1.0, rawH / 720);
+            window.nativeAutoFovScale = autoFov;
+            const effectiveZoom = Math.max(0.25, autoFov * userZoom);
+            VIEW_W = Math.max(320, Math.round(rawW / effectiveZoom));
+            VIEW_H = Math.max(240, Math.round(rawH / effectiveZoom));
             gameCanvas.width = VIEW_W;
             gameCanvas.height = VIEW_H;
             if (hudFxCanvas) {
@@ -38347,6 +38506,9 @@
             lightCanvas.height = Math.max(1, Math.floor(VIEW_H * LIGHT_SCALE));
             if (window.webglPostProcessor) {
                 window.webglPostProcessor.onResize(VIEW_W, VIEW_H);
+            }
+            if (window.webgpuPostProcessor && typeof window.webgpuPostProcessor.onResize === "function") {
+                window.webgpuPostProcessor.onResize(VIEW_W, VIEW_H);
             }
         }
         window.addEventListener("resize", resizeCanvas);
@@ -38504,34 +38666,74 @@
         window.tryLockLandscape = forceLandscapeAndFullscreen;
         window.requestGameFullscreen = forceLandscapeAndFullscreen;
 
-        // HỆ THỐNG TỰ ĐỘNG CÂN CHỈNH MÀN HÌNH MOBILE & TABLET (AUTO-FIT VIEWPORT)
+        // HỆ THỐNG TỰ ĐỘNG CÂN CHỈNH MÀN HÌNH MOBILE & TABLET (NATIVE VIRTUAL STAGE + AUTO-FIT VIEWPORT)
         function applyMobileViewportAutoFit() {
-            const vh = window.innerHeight;
-            const vw = window.innerWidth;
+            const vp = (typeof getNativeViewportSize === "function")
+                ? getNativeViewportSize()
+                : { w: Math.max(320, window.innerWidth), h: Math.max(240, window.innerHeight) };
+            const vw = vp.w;
+            const vh = vp.h;
             document.documentElement.style.setProperty('--app-height', `${vh}px`);
             document.documentElement.style.setProperty('--app-width', `${vw}px`);
+            document.documentElement.style.setProperty('--vp-w', `${vw}px`);
+            document.documentElement.style.setProperty('--vp-h', `${vh}px`);
             if (vh <= 580 || vw <= 680) {
                 document.body.classList.add('mobile-compact-layout');
             } else {
                 document.body.classList.remove('mobile-compact-layout');
             }
+            if (typeof setUiScale === "function") {
+                setUiScale(Math.round((window.userUiScale || 1.0) * 100), false);
+            }
             if (typeof resizeCanvas === "function") {
                 resizeCanvas();
             }
+            if (typeof applyTouchLayout === "function") {
+                applyTouchLayout();
+            }
             checkOrientationAndPrompt();
+            if (window.nativeAutoUiScale < 0.999 && (window.scrollX !== 0 || window.scrollY !== 0)) {
+                try { window.scrollTo(0, 0); } catch (e) {}
+            }
         }
         window.addEventListener("resize", applyMobileViewportAutoFit);
         window.addEventListener("orientationchange", () => {
             setTimeout(applyMobileViewportAutoFit, 100);
+            setTimeout(applyMobileViewportAutoFit, 320);
             setTimeout(checkOrientationAndPrompt, 150);
         });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", applyMobileViewportAutoFit);
+            window.visualViewport.addEventListener("scroll", () => {
+                if (window.nativeAutoUiScale < 0.999) {
+                    try { window.scrollTo(0, 0); } catch (e) {}
+                }
+            });
+        }
+        // Chặn tuyệt đối Pinch-Zoom & Gesture Zoom trên iOS Safari PWA (iOS bỏ qua user-scalable=no)
+        ["gesturestart", "gesturechange", "gestureend"].forEach(evtName => {
+            document.addEventListener(evtName, (e) => {
+                e.preventDefault();
+            }, { passive: false });
+        });
+        let _lastNativeTouchEndTs = 0;
+        document.addEventListener("touchend", (e) => {
+            const target = e.target;
+            if (target && target.closest && target.closest("input, textarea, select")) return;
+            const now = Date.now();
+            if (now - _lastNativeTouchEndTs <= 280 && e.touches.length === 0) {
+                e.preventDefault();
+            }
+            _lastNativeTouchEndTs = now;
+        }, { passive: false });
         applyMobileViewportAutoFit();
 
 
         window.addEventListener("mousemove", e => {
             window.lastInputDevice = "mouse";
-            const scaleX = VIEW_W / Math.max(1, window.innerWidth);
-            const scaleY = VIEW_H / Math.max(1, window.innerHeight);
+            const vp = getNativeViewportSize();
+            const scaleX = VIEW_W / Math.max(1, vp.w);
+            const scaleY = VIEW_H / Math.max(1, vp.h);
             mouse.screenX = e.clientX * scaleX;
             mouse.screenY = e.clientY * scaleY;
         });
@@ -38555,8 +38757,9 @@
                 mouse.down = true;
                 window.lastInputDevice = "mouse";
                 if (!window.touchAimActive) {
-                    const scaleX = VIEW_W / Math.max(1, window.innerWidth);
-                    const scaleY = VIEW_H / Math.max(1, window.innerHeight);
+                    const vp = getNativeViewportSize();
+                    const scaleX = VIEW_W / Math.max(1, vp.w);
+                    const scaleY = VIEW_H / Math.max(1, vp.h);
                     mouse.screenX = e.clientX * scaleX;
                     mouse.screenY = e.clientY * scaleY;
                     mouse.worldX = mouse.screenX + camera.x;
@@ -38626,8 +38829,9 @@
             if (!getEffectiveTouchMode()) {
                 if (!window.touchAimActive && e.touches.length > 0) {
                     const touch = e.touches[0];
-                    const scaleX = VIEW_W / Math.max(1, window.innerWidth);
-                    const scaleY = VIEW_H / Math.max(1, window.innerHeight);
+                    const vp = getNativeViewportSize();
+                    const scaleX = VIEW_W / Math.max(1, vp.w);
+                    const scaleY = VIEW_H / Math.max(1, vp.h);
                     mouse.screenX = touch.clientX * scaleX;
                     mouse.screenY = touch.clientY * scaleY;
                     mouse.worldX = mouse.screenX + camera.x;
@@ -38643,8 +38847,9 @@
             if (!getEffectiveTouchMode()) {
                 if (!window.touchAimActive && mouse.down && e.touches.length > 0) {
                     const touch = e.touches[0];
-                    const scaleX = VIEW_W / Math.max(1, window.innerWidth);
-                    const scaleY = VIEW_H / Math.max(1, window.innerHeight);
+                    const vp = getNativeViewportSize();
+                    const scaleX = VIEW_W / Math.max(1, vp.w);
+                    const scaleY = VIEW_H / Math.max(1, vp.h);
                     mouse.screenX = touch.clientX * scaleX;
                     mouse.screenY = touch.clientY * scaleY;
                     mouse.worldX = mouse.screenX + camera.x;
@@ -38712,6 +38917,9 @@
             const mode = getTouchControlsMode();
             const isMobile = isMobileDeviceDetected();
             const effective = getEffectiveTouchMode();
+            if (document.body) {
+                document.body.classList.toggle("is-touch-device", Boolean(effective));
+            }
 
             ["auto", "on", "off"].forEach(m => {
                 const btn = byId(`btnTouchMode_${m}`);
@@ -38769,6 +38977,9 @@
             const isSysOpen = sysModal && !sysModal.classList.contains("hidden") && sysModal.style.display !== "none";
 
             const effective = getEffectiveTouchMode();
+            if (document.body) {
+                document.body.classList.toggle("is-touch-device", Boolean(effective));
+            }
 
             if (effective && !inLobby && !isPaused && !isPausedModal && !isArmoryOpen && !isSysOpen && !isGameOver && !isMapWon) {
                 overlay.classList.remove("hidden");
@@ -38840,122 +39051,84 @@
         window.toggleTouchControlsManual = toggleTouchControlsManual;
 
                 // =========================================================================
-        // MOBILE TOUCH CONTROLS CUSTOM LAYOUT (PUBG MOBILE STYLE)
+        // MOBILE TOUCH CONTROLS CUSTOM LAYOUT (PUBG MOBILE STYLE - V2 CENTER-ANCHORED NATIVE SAFE)
         // =========================================================================
-        const DEFAULT_TOUCH_LAYOUT = {
-            moveJoy: { leftPct: 6, topPct: 70, scale: 1.0, opacity: 1.0 },
-            aimJoy: { leftPct: 80, topPct: 70, scale: 1.0, opacity: 1.0 },
-            dash: { leftPct: 90, topPct: 48, scale: 1.0, opacity: 1.0 },
-            interact: { leftPct: 90, topPct: 62, scale: 1.0, opacity: 1.0 },
-            turret: { leftPct: 81, topPct: 62, scale: 1.0, opacity: 1.0 },
-            qDash: { leftPct: 72, topPct: 62, scale: 1.0, opacity: 1.0 }
-        };
+        function getTouchLayoutVersion() { return 2; }
+        function getDefaultTouchLayout() {
+            return {
+                moveJoy:  { leftPct: 13, topPct: 75, scale: 1.0, opacity: 0.92 },
+                aimJoy:   { leftPct: 86, topPct: 75, scale: 1.0, opacity: 0.92 },
+                dash:     { leftPct: 91, topPct: 50, scale: 1.0, opacity: 0.95 },
+                interact: { leftPct: 74, topPct: 60, scale: 1.0, opacity: 0.95 },
+                turret:   { leftPct: 72, topPct: 79, scale: 1.0, opacity: 0.95 },
+                qDash:    { leftPct: 64, topPct: 68, scale: 1.0, opacity: 0.95 }
+            };
+        }
+        const TOUCH_LAYOUT_VERSION = getTouchLayoutVersion();
+        const DEFAULT_TOUCH_LAYOUT = getDefaultTouchLayout();
+
+        function getTouchBaseScale() {
+            const vp = (typeof getNativeViewportSize === "function")
+                ? getNativeViewportSize()
+                : { w: window.innerWidth || 1280, h: window.innerHeight || 720 };
+            const s = Math.max(0.72, Math.min(1.0, vp.h / 480));
+            window.touchBaseScale = s;
+            return s;
+        }
 
         function getSavedTouchLayout() {
+            const defaults = getDefaultTouchLayout();
+            const ver = getTouchLayoutVersion();
             try {
                 const raw = localStorage.getItem("xeno_touch_layout");
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    const merged = {};
-                    Object.keys(DEFAULT_TOUCH_LAYOUT).forEach(k => {
-                        if (parsed && parsed[k]) {
-                            merged[k] = {
-                                leftPct: (parsed[k].leftPct !== undefined) ? Number(parsed[k].leftPct) : DEFAULT_TOUCH_LAYOUT[k].leftPct,
-                                topPct: (parsed[k].topPct !== undefined) ? Number(parsed[k].topPct) : DEFAULT_TOUCH_LAYOUT[k].topPct,
-                                scale: (parsed[k].scale !== undefined) ? Number(parsed[k].scale) : 1.0,
-                                opacity: (parsed[k].opacity !== undefined) ? Number(parsed[k].opacity) : 1.0
-                            };
-                        } else {
-                            merged[k] = { ...DEFAULT_TOUCH_LAYOUT[k] };
-                        }
-                    });
-                    return merged;
+                    if (parsed && parsed.v === ver) {
+                        const merged = {};
+                        Object.keys(defaults).forEach(k => {
+                            if (parsed[k]) {
+                                merged[k] = {
+                                    leftPct: (parsed[k].leftPct !== undefined) ? Math.max(6, Math.min(94, Number(parsed[k].leftPct))) : defaults[k].leftPct,
+                                    topPct: (parsed[k].topPct !== undefined) ? Math.max(16, Math.min(90, Number(parsed[k].topPct))) : defaults[k].topPct,
+                                    scale: (parsed[k].scale !== undefined) ? Math.max(0.6, Math.min(1.6, Number(parsed[k].scale))) : 1.0,
+                                    opacity: (parsed[k].opacity !== undefined) ? Math.max(0.2, Math.min(1.0, Number(parsed[k].opacity))) : 1.0
+                                };
+                            } else {
+                                merged[k] = { ...defaults[k] };
+                            }
+                        });
+                        return merged;
+                    }
                 }
             } catch (e) {}
-            return JSON.parse(JSON.stringify(DEFAULT_TOUCH_LAYOUT));
+            return defaults;
         }
         window.getSavedTouchLayout = getSavedTouchLayout;
 
         function applyTouchLayout() {
             const layout = getSavedTouchLayout();
+            const baseS = getTouchBaseScale();
 
-            // 1. Cần di chuyển trái
-            const moveBase = byId("touchMoveBase");
-            if (moveBase) {
-                moveBase.style.position = "fixed";
-                moveBase.style.left = `${layout.moveJoy.leftPct}%`;
-                moveBase.style.top = `${layout.moveJoy.topPct}%`;
-                moveBase.style.right = "auto";
-                moveBase.style.bottom = "auto";
-                moveBase.style.opacity = (layout.moveJoy.opacity !== undefined) ? layout.moveJoy.opacity : 1.0;
-                moveBase.style.transform = `scale(${(layout.moveJoy.scale !== undefined) ? layout.moveJoy.scale : 1.0})`;
-                moveBase.style.transformOrigin = "center center";
-            }
+            const placeControl = (el, cfg) => {
+                if (!el || !cfg) return;
+                const itemScale = (cfg.scale !== undefined) ? cfg.scale : 1.0;
+                const effScale = Number((itemScale * baseS).toFixed(3));
+                el.style.position = "fixed";
+                el.style.left = `${cfg.leftPct}%`;
+                el.style.top = `${cfg.topPct}%`;
+                el.style.right = "auto";
+                el.style.bottom = "auto";
+                el.style.opacity = (cfg.opacity !== undefined) ? cfg.opacity : 1.0;
+                el.style.transform = `translate(-50%, -50%) scale(${effScale})`;
+                el.style.transformOrigin = "center center";
+            };
 
-            // 2. Cần ngắm & bắn phải
-            const aimBase = byId("touchAimBase");
-            if (aimBase) {
-                aimBase.style.position = "fixed";
-                aimBase.style.left = `${layout.aimJoy.leftPct}%`;
-                aimBase.style.top = `${layout.aimJoy.topPct}%`;
-                aimBase.style.right = "auto";
-                aimBase.style.bottom = "auto";
-                aimBase.style.opacity = (layout.aimJoy.opacity !== undefined) ? layout.aimJoy.opacity : 1.0;
-                aimBase.style.transform = `scale(${(layout.aimJoy.scale !== undefined) ? layout.aimJoy.scale : 1.0})`;
-                aimBase.style.transformOrigin = "center center";
-            }
-
-            // 3. Nút Lướt Dash
-            const btnDashWrapper = byId("touchBtnDashWrapper");
-            if (btnDashWrapper) {
-                btnDashWrapper.style.position = "fixed";
-                btnDashWrapper.style.left = `${layout.dash.leftPct}%`;
-                btnDashWrapper.style.top = `${layout.dash.topPct}%`;
-                btnDashWrapper.style.right = "auto";
-                btnDashWrapper.style.bottom = "auto";
-                btnDashWrapper.style.opacity = (layout.dash.opacity !== undefined) ? layout.dash.opacity : 1.0;
-                btnDashWrapper.style.transform = `scale(${(layout.dash.scale !== undefined) ? layout.dash.scale : 1.0})`;
-                btnDashWrapper.style.transformOrigin = "center center";
-            }
-
-            // 4. Nút [E] Tương tác / Lướt Phải
-            const btnInteractWrapper = byId("touchBtnInteractWrapper");
-            if (btnInteractWrapper) {
-                btnInteractWrapper.style.position = "fixed";
-                btnInteractWrapper.style.left = `${layout.interact.leftPct}%`;
-                btnInteractWrapper.style.top = `${layout.interact.topPct}%`;
-                btnInteractWrapper.style.right = "auto";
-                btnInteractWrapper.style.bottom = "auto";
-                btnInteractWrapper.style.opacity = (layout.interact.opacity !== undefined) ? layout.interact.opacity : 1.0;
-                btnInteractWrapper.style.transform = `scale(${(layout.interact.scale !== undefined) ? layout.interact.scale : 1.0})`;
-                btnInteractWrapper.style.transformOrigin = "center center";
-            }
-
-            // 5. Nút Tháp Pháo [T]
-            const btnTurretWrapper = byId("touchBtnTurretWrapper");
-            if (btnTurretWrapper) {
-                btnTurretWrapper.style.position = "fixed";
-                btnTurretWrapper.style.left = `${layout.turret.leftPct}%`;
-                btnTurretWrapper.style.top = `${layout.turret.topPct}%`;
-                btnTurretWrapper.style.right = "auto";
-                btnTurretWrapper.style.bottom = "auto";
-                btnTurretWrapper.style.opacity = (layout.turret.opacity !== undefined) ? layout.turret.opacity : 1.0;
-                btnTurretWrapper.style.transform = `scale(${(layout.turret.scale !== undefined) ? layout.turret.scale : 1.0})`;
-                btnTurretWrapper.style.transformOrigin = "center center";
-            }
-
-            // 6. Nút Lướt Trái [Q] (Solo PvP Gun Game)
-            const btnQWrapper = byId("touchBtnQWrapper");
-            if (btnQWrapper && layout.qDash) {
-                btnQWrapper.style.position = "fixed";
-                btnQWrapper.style.left = `${layout.qDash.leftPct}%`;
-                btnQWrapper.style.top = `${layout.qDash.topPct}%`;
-                btnQWrapper.style.right = "auto";
-                btnQWrapper.style.bottom = "auto";
-                btnQWrapper.style.opacity = (layout.qDash.opacity !== undefined) ? layout.qDash.opacity : 1.0;
-                btnQWrapper.style.transform = `scale(${(layout.qDash.scale !== undefined) ? layout.qDash.scale : 1.0})`;
-                btnQWrapper.style.transformOrigin = "center center";
-            }
+            placeControl(byId("touchMoveBase"), layout.moveJoy);
+            placeControl(byId("touchAimBase"), layout.aimJoy);
+            placeControl(byId("touchBtnDashWrapper"), layout.dash);
+            placeControl(byId("touchBtnInteractWrapper"), layout.interact);
+            placeControl(byId("touchBtnTurretWrapper"), layout.turret);
+            placeControl(byId("touchBtnQWrapper"), layout.qDash);
         }
         window.applyTouchLayout = applyTouchLayout;
 
@@ -39053,7 +39226,8 @@
 
             const el = byId(`dragCtrl_${id}`);
             if (el) {
-                el.style.transform = `scale(${sc})`;
+                const baseS = getTouchBaseScale();
+                el.style.transform = `translate(-50%, -50%) scale(${(sc * baseS).toFixed(3)})`;
                 el.style.transformOrigin = "center center";
             }
         }
@@ -39074,17 +39248,19 @@
             window._touchEditorOpenedFromPause = Boolean(pauseModal && !pauseModal.classList.contains("hidden") && pauseModal.style.display !== "none");
             window._touchEditorOpenedFromSys = Boolean(sysModal && !sysModal.classList.contains("hidden") && sysModal.style.display !== "none");
 
-            // Đồng bộ vị trí, scale và opacity vào các control trong editor
+            // Đồng bộ vị trí, scale và opacity vào các control trong editor (neo theo tâm)
+            const baseS = getTouchBaseScale();
             const itemIds = ["moveJoy", "aimJoy", "dash", "interact", "turret", "qDash"];
             itemIds.forEach(id => {
                 const el = byId(`dragCtrl_${id}`);
                 if (el && layout[id]) {
+                    const itemScale = (layout[id].scale !== undefined) ? layout[id].scale : 1.0;
                     el.style.left = `${layout[id].leftPct}%`;
                     el.style.top = `${layout[id].topPct}%`;
                     el.style.right = "auto";
                     el.style.bottom = "auto";
                     el.style.opacity = (layout[id].opacity !== undefined) ? layout[id].opacity : 1.0;
-                    el.style.transform = `scale(${(layout[id].scale !== undefined) ? layout[id].scale : 1.0})`;
+                    el.style.transform = `translate(-50%, -50%) scale(${(itemScale * baseS).toFixed(3)})`;
                     el.style.transformOrigin = "center center";
                 }
             });
@@ -39117,14 +39293,17 @@
             window._savingTouchLayoutDebounce = true;
             setTimeout(() => { window._savingTouchLayoutDebounce = false; }, 400);
 
+            const vp = getNativeViewportSize();
             const itemIds = ["moveJoy", "aimJoy", "dash", "interact", "turret", "qDash"];
-            const newLayout = {};
+            const newLayout = { v: getTouchLayoutVersion() };
             itemIds.forEach(id => {
                 const el = byId(`dragCtrl_${id}`);
                 if (el) {
                     const rect = el.getBoundingClientRect();
-                    const leftPct = Number(((rect.left / window.innerWidth) * 100).toFixed(2));
-                    const topPct = Number(((rect.top / window.innerHeight) * 100).toFixed(2));
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    const leftPct = Number(Math.max(6, Math.min(94, (centerX / vp.w) * 100)).toFixed(2));
+                    const topPct = Number(Math.max(16, Math.min(90, (centerY / vp.h) * 100)).toFixed(2));
                     const curScale = (window._editorLayout && window._editorLayout[id] && window._editorLayout[id].scale !== undefined)
                         ? window._editorLayout[id].scale : 1.0;
                     const curOpacity = (window._editorLayout && window._editorLayout[id] && window._editorLayout[id].opacity !== undefined)
@@ -39160,14 +39339,15 @@
             const layout = getSavedTouchLayout();
             window._editorLayout = JSON.parse(JSON.stringify(layout));
 
+            const baseS = getTouchBaseScale();
             const itemIds = ["moveJoy", "aimJoy", "dash", "interact", "turret", "qDash"];
             itemIds.forEach(id => {
                 const el = byId(`dragCtrl_${id}`);
                 if (el && layout[id]) {
                     el.style.left = `${layout[id].leftPct}%`;
                     el.style.top = `${layout[id].topPct}%`;
-                    el.style.opacity = 1.0;
-                    el.style.transform = "scale(1.0)";
+                    el.style.opacity = (layout[id].opacity !== undefined) ? layout[id].opacity : 1.0;
+                    el.style.transform = `translate(-50%, -50%) scale(${baseS.toFixed(3)})`;
                     el.style.transformOrigin = "center center";
                 }
             });
@@ -39247,23 +39427,27 @@
                     isDragging = true;
                     selectTouchEditorControl(id);
                     const rect = el.getBoundingClientRect();
-                    grabX = clientX - rect.left;
-                    grabY = clientY - rect.top;
+                    grabX = clientX - (rect.left + rect.width / 2);
+                    grabY = clientY - (rect.top + rect.height / 2);
                     el.style.zIndex = "110";
                 };
 
                 const onMove = (clientX, clientY) => {
                     if (!isDragging) return;
+                    const vp = getNativeViewportSize();
                     const rect = el.getBoundingClientRect();
-                    let newLeft = clientX - grabX;
-                    let newTop = clientY - grabY;
+                    const halfW = rect.width / 2;
+                    const halfH = rect.height / 2;
+                    const topBarLimit = vp.h <= 460 ? 74 : 96;
+                    let newCenterX = clientX - grabX;
+                    let newCenterY = clientY - grabY;
 
-                    // Giới hạn trong khung nhìn màn hình (tránh che thanh công cụ thuộc tính ở đỉnh)
-                    newLeft = Math.max(5, Math.min(window.innerWidth - rect.width - 5, newLeft));
-                    newTop = Math.max(90, Math.min(window.innerHeight - rect.height - 5, newTop));
+                    // Giới hạn tâm nút trong khung nhìn an toàn (không cắt mép & không che thanh công cụ)
+                    newCenterX = Math.max(halfW + 6, Math.min(vp.w - halfW - 6, newCenterX));
+                    newCenterY = Math.max(topBarLimit + halfH, Math.min(vp.h - halfH - 6, newCenterY));
 
-                    const leftPct = (newLeft / window.innerWidth) * 100;
-                    const topPct = (newTop / window.innerHeight) * 100;
+                    const leftPct = (newCenterX / vp.w) * 100;
+                    const topPct = (newCenterY / vp.h) * 100;
 
                     el.style.left = `${leftPct.toFixed(2)}%`;
                     el.style.top = `${topPct.toFixed(2)}%`;
@@ -39351,6 +39535,7 @@
             const moveKnob = byId("touchMoveKnob");
 
             if (moveZone && moveBase && moveKnob) {
+                let moveEffScale = 1.0;
                 moveZone.addEventListener("touchstart", (e) => {
                     e.preventDefault();
                     if (moveTouchId !== null) return;
@@ -39358,10 +39543,12 @@
                     moveTouchId = touch.identifier;
                     moveStartX = touch.clientX;
                     moveStartY = touch.clientY;
+                    const layout = getSavedTouchLayout();
+                    moveEffScale = Math.max(0.4, getTouchBaseScale() * ((layout.moveJoy && layout.moveJoy.scale) || 1.0));
 
                     moveBase.style.position = "fixed";
-                    moveBase.style.left = `${moveStartX - 64}px`;
-                    moveBase.style.top = `${moveStartY - 64}px`;
+                    moveBase.style.left = `${moveStartX}px`;
+                    moveBase.style.top = `${moveStartY}px`;
                     moveBase.style.bottom = "auto";
                     moveKnob.style.transform = "translate(0px, 0px)";
                     window.touchMoveVector.active = true;
@@ -39373,8 +39560,8 @@
                     for (let i = 0; i < e.changedTouches.length; i++) {
                         const touch = e.changedTouches[i];
                         if (touch.identifier === moveTouchId) {
-                            const dx = touch.clientX - moveStartX;
-                            const dy = touch.clientY - moveStartY;
+                            const dx = (touch.clientX - moveStartX) / moveEffScale;
+                            const dy = (touch.clientY - moveStartY) / moveEffScale;
                             const maxR = 48;
                             const dist = Math.hypot(dx, dy);
                             const clampedDist = Math.min(dist, maxR);
@@ -39404,12 +39591,7 @@
                         if (e.changedTouches[i].identifier === moveTouchId) {
                             moveTouchId = null;
                             moveKnob.style.transform = "translate(0px, 0px)";
-                            const layout = getSavedTouchLayout();
-                            moveBase.style.position = "fixed";
-                            moveBase.style.left = `${layout.moveJoy.leftPct}%`;
-                            moveBase.style.top = `${layout.moveJoy.topPct}%`;
-                            moveBase.style.right = "auto";
-                            moveBase.style.bottom = "auto";
+                            applyTouchLayout();
                             window.touchMoveVector.x = 0;
                             window.touchMoveVector.y = 0;
                             window.touchMoveVector.active = false;
@@ -39425,6 +39607,7 @@
             let aimTouchId = null;
             let aimCenterX = 0;
             let aimCenterY = 0;
+            let aimEffScale = 1.0;
             const aimBase = byId("touchAimBase");
             const aimKnob = byId("touchAimKnob");
 
@@ -39437,12 +39620,14 @@
                     const touch = e.changedTouches[0];
                     aimTouchId = touch.identifier;
 
+                    const layout = getSavedTouchLayout();
+                    aimEffScale = Math.max(0.4, getTouchBaseScale() * ((layout.aimJoy && layout.aimJoy.scale) || 1.0));
                     const rect = aimBase.getBoundingClientRect();
                     aimCenterX = rect.left + rect.width / 2;
                     aimCenterY = rect.top + rect.height / 2;
 
-                    const dx = touch.clientX - aimCenterX;
-                    const dy = touch.clientY - aimCenterY;
+                    const dx = (touch.clientX - aimCenterX) / aimEffScale;
+                    const dy = (touch.clientY - aimCenterY) / aimEffScale;
                     const dist = Math.hypot(dx, dy);
                     const maxR = 48;
                     const clampedDist = Math.min(dist, maxR);
@@ -39471,8 +39656,8 @@
                         const touch = e.changedTouches[i];
                         if (touch.identifier === aimTouchId) {
                             e.preventDefault();
-                            const dx = touch.clientX - aimCenterX;
-                            const dy = touch.clientY - aimCenterY;
+                            const dx = (touch.clientX - aimCenterX) / aimEffScale;
+                            const dy = (touch.clientY - aimCenterY) / aimEffScale;
                             const maxR = 48;
                             const dist = Math.hypot(dx, dy);
                             const clampedDist = Math.min(dist, maxR);
